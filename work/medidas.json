@@ -1,0 +1,41 @@
+{
+ "demostracion": {
+  "ganada": true,
+  "cuadros": 6285,
+  "puntos": 2250
+ },
+ "falso": [
+  7,
+  21,
+  12
+ ],
+ "aplastado": 75,
+ "nivel_hecho": {
+  "puntos": 2200,
+  "vidas": [
+   5,
+   6
+  ],
+  "nivel": 2
+ },
+ "tecla_I": 6,
+ "tecla_N": [
+  2,
+  3
+ ],
+ "editor_guardado": 7,
+ "editor_jugado": 51,
+ "aviso_de_fabrica": true,
+ "cuadros_que_dura_el_aviso": 34,
+ "tras_el_50": {
+  "sin_jugador": 1,
+  "nivel": 1
+ },
+ "tecla_F": {
+  "antes": 191,
+  "en_blanco": 1
+ },
+ "pisado_del_codigo_muerto": 0,
+ "leido_moo_niitani": 0,
+ "leido_textos_viejos": 0
+}

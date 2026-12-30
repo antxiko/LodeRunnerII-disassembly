@@ -1,0 +1,81 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x4004   # INIT
+0x40AE   # 0x40B9 la guarda en 0xE93D y 0x40FD salta con jp (hl)
+0x40B4   # 0x40AE lo pasa en HL a 0x5684, que salta con jp (hl)
+0x4338   # gancho H.KEYI: 0x4097
+0x50CA   # multiplicar: nadie la llama
+0x517D   # 0x5C87 y 0x609B
+0x518B   # 0x5F7C y 0x600A
+0x5569   # llamada desde la interrupcion, 0x435F
+0x5575   # paso 0 del letrero final
+0x5580   # paso 1 del letrero final
+0x558B   # paso 2 del letrero final
+0x5596   # paso 3 del letrero final
+0x55A1   # paso 4 del letrero final
+0x55AC   # paso 5 del letrero final
+0x55B7   # paso 6 del letrero final
+0x55C2   # paso 7 del letrero final
+0x55CD   # paso 8 del letrero final
+0x55D8   # paso 9 del letrero final
+0x55E3   # paso 10 del letrero final
+0x55EE   # paso 11 del letrero final
+0x56C4   # 0x40CA salta aqui
+0x572E   # 0x570B: vuelta de la demostracion (0xE94C)
+0x5734   # 0x5711: vuelta de la demostracion (0xE94E)
+0x591A   # codigo viejo: nadie lo llama
+0x5AC6   # dejar lingote al trepar
+0x5ACE   # dejar lingote al andar
+0x5C87   # 0x5C81: vuelta en la pila
+0x5CB4   # 0x5CAE: vuelta en la pila
+0x5D18   # 0x5CC2 salta aqui
+0x5DA2   # choque entre guardias, derecha
+0x5DD4   # choque entre guardias, izquierda
+0x5E05   # choque entre guardias, subir
+0x5F39   # tabla de 0x5EE0, orden 0
+0x5F41   # tabla de 0x5EE0, orden 1
+0x5FCF   # tabla de 0x5EE0, orden 2
+0x605D   # tabla de 0x5EE0, orden 3
+0x6064   # tabla de 0x5EE0, orden 5
+0x60C0   # tabla de 0x5EE0, orden 4
+0x60F4   # 0x60EE: vuelta en la pila
+0x6937   # sale del editor
+0x6955   # gancho H.KEYI del editor: 0x651D
+0x6A63   # tecla 0 de la tabla 0x6A27
+0x6A69   # tecla 7 de la tabla 0x6A27
+0x6A6C   # tecla 1 de la tabla 0x6A27
+0x6A82   # tecla 2 de la tabla 0x6A27
+0x6A98   # tecla 3 de la tabla 0x6A27
+0x6AAC   # tecla 4 de la tabla 0x6A27
+0x6AD8   # tecla 5 de la tabla 0x6A27
+0x6AEC   # tecla 6 de la tabla 0x6A27
+0x6B05   # tecla 0 de la tabla 0x6A47
+0x6B1B   # tecla 1 de la tabla 0x6A47
+0x6B1E   # tecla 2 de la tabla 0x6A47
+0x6B49   # tecla 3 de la tabla 0x6A47
+0x6B6F   # tecla 5 de la tabla 0x6A47
+0x6B72   # tecla 6 de la tabla 0x6A47
+0x6B7A   # tecla 4 de la tabla 0x6A47
+0x6E7C   # codigo viejo: nadie lo llama
+0x70D3   # tecla 0 de la tabla 0x707F
+0x70D8   # tecla 1 de la tabla 0x707F
+0x70DD   # tecla 2 de la tabla 0x707F
+0x70E2   # tecla 3 de la tabla 0x707F
+0x70E7   # tecla 4 de la tabla 0x707F
+0x70EC   # tecla 5 de la tabla 0x707F
+0x70F1   # tecla 6 de la tabla 0x707F
+0x70F6   # tecla 7 de la tabla 0x707F
+0x70FB   # tecla 8 de la tabla 0x707F
+0x7100   # tecla 9 de la tabla 0x707F
+0x7105   # tecla 10 de la tabla 0x707F
+0x710A   # tecla 13 de la tabla 0x707F
+0x710F   # tecla 12 de la tabla 0x707F
+0x7114   # tecla 11 de la tabla 0x707F
+0x7119   # tecla 14 de la tabla 0x707F
+0x711E   # tecla 16 de la tabla 0x707F
+0x7123   # tecla 17 de la tabla 0x707F
+0x7128   # tecla 15 de la tabla 0x707F
+0x712D   # tecla 18 de la tabla 0x707F
+0x7132   # tecla 19 de la tabla 0x707F
+0x7137   # tecla 20 de la tabla 0x707F
+0x71F5   # codigo viejo: nadie lo llama
+0x729D   # lo que hacia 0x729C antes de ponerle un ret delante

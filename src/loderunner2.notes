@@ -1,0 +1,3220 @@
+# Notas de Lode Runner II. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x4000 0x4004 cabecera "AB" y la direccion de INIT, 0x4004. Los doce bytes que otros cartuchos dedican a CALL, DEVICE y BASIC son aqui programa
+D 0x4035 0x403D registros_vdp Los ocho registros del VDP, del 0 al 7
+D 0x4442 0x4474 orden_de_los_sprites De donde sale cada byte de los seis sprites: Y, X, figura y color. El cero final vuelve al principio
+D 0x4A83 0x4AA1 donde_esta_cada_guardia Tres direcciones por guardia: puntos, lo que asoma y casilla
+D 0x4CC9 0x4CEE letras_grandes Primer caracter, fila y columna de cada trozo de 3 por 3 del titulo; 0xFF cierra
+D 0x4CEE 0x4D54 textos_de_portada LICENSED FROM, BRODERBUND SOFTWARE, COPYRIGHT 1983, BY DOUG SMITH y tiras de casillas del dibujo. 0xFF cierra cada uno
+D 0x4DBC 0x4DD5 textos_de_abajo SCORE, MEN y LEVEL
+D 0x57A0 0x585D guion Ordenes de la demostracion: tecla, fila y columna en la que cambia. Un 1 o un 2 en vez de tecla es cavar
+D 0x58B0 0x591A autores Cinco apellidos y los niveles que hizo cada uno. El 07 es el dibujo del oro
+D 0x5A47 0x5ABF datos_de_cada_guardia Once direcciones por guardia: color, fila, columna, asomos, figura, hueco, oro, paso cerrado, trepar, Y y X
+D 0x5D79 0x5D82 figuras_de_patalear
+D 0x5EE0 0x5EEC tabla_de_ordenes Quieto, izquierda, derecha, sube, baja y sale del hueco
+D 0x685B 0x685F marca_de_cinta LR][: las letras por las que empieza cada nivel grabado
+D 0x685F 0x6873 moo_niitani MOO.NIITANI.COPMPILE, tal cual, con la errata. Va detras de la marca, pero solo se copian cuatro letras: no lo lee nadie
+D 0x6873 0x6878 cinco_ceros
+D 0x690C 0x6911 texto_skip SKIP
+D 0x6A27 0x6A47 teclas_de_mandatos Ocho entradas: teclas, fila y rutina. A, L, H, I, N, ESC, S y C
+D 0x6A47 0x6A63 teclas_de_niveles Siete: P, R, cursor derecha, cursor izquierda, ESC con STOP y RETURN, E y F
+D 0x707F 0x70D3 teclas_del_editor Veintiuna: las cifras, los cursores, RETURN, S, R, L, C, M y T
+D 0x73B7 0x7417 rotulo_mandatos_texto Tres filas de 32 letras. La barra es un espacio
+D 0x7417 0x7477 rotulo_niveles_texto
+D 0x7477 0x74D7 rotulo_pedir_texto PLAY LEVEL? [1-85]
+D 0x74D7 0x7537 rotulo_cinta_texto Cada cifra con la pieza que pone
+D 0x7537 0x7597 rotulo_memoria_texto
+D 0x7597 0x75A2 texto_save_level
+D 0x75A2 0x75AD texto_load_level
+D 0x75AD 0x75C2 texto_reset_write_protect Solo lo usa el codigo viejo
+D 0x75C2 0x75D3 texto_tape_no_ready Solo lo usa el codigo viejo
+D 0x75D3 0x75E9 texto_this_is_master_level
+D 0x75E9 0x75F3 texto_not_level Nadie lo lee: iba delante de LODE RUNNER
+D 0x75F3 0x762A texto_record LODE RUNNER, una raya y HI-SCORE entre dos adornos. Y /NISHIMOTO/, que solo sale con las tres teclas de 0x6A57
+D 0x762A 0x76A2 letrero_de_fin Seis dibujos de dos filas de diez: el letrero de GAME OVER visto mientras gira
+D 0x76A2 0x80A2 dibujos 256 dibujos de 8 por 10. A partir del 14 van las figuras de sprite
+D 0x80A2 0x8E00 colores Los colores de cada dibujo, con la misma cuenta. Los que sobran, a rayas de 39 y 00
+D 0x8E00 0xC000 niveles Los 50 niveles: 256 bytes cada uno, 16 filas de 32 casillas, dos por byte, la mitad baja primero
+L 0x4004 init INIT: la BIOS salta aqui, y tambien la vuelta a empezar
+C 0x4004 la pila, por debajo de las variables del sistema
+C 0x4008 las interrupciones, por 0x0038
+C 0x400C de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x400F la segunda mitad del cartucho, a la pagina de 0x8000
+C 0x4012 mezclador: solo tono en la primera voz
+C 0x4019 el tono, byte alto a cero
+C 0x4020 olvida la interrupcion que hubiera pendiente
+C 0x4023 los ocho registros del VDP
+L 0x4029 pon_registro
+C 0x4033 salta por encima de la tabla
+L 0x403D borra_vram
+C 0x4041 los 16 KB
+C 0x4044 toda la memoria de video
+L 0x4049 casillas_en_orden Cada casilla con su propio numero: la pantalla queda como un dibujo de puntos
+C 0x4049 la tabla de nombres
+C 0x404C tres tercios
+L 0x404E casillas_de_un_tercio
+L 0x4050 una_casilla
+C 0x4053 0, 1, 2... hasta 255
+L 0x405B borra_variables
+C 0x405B 9 y 0: 2304 bytes, porque B empieza en cero
+C 0x405E los huecos abiertos: tiempo, fila y columna, hasta 27
+L 0x4062 borra_una
+C 0x4069 los tonos de salida de los seis sonidos
+C 0x406B tono del sonido de morir
+C 0x4070 tono del sonido del oro
+C 0x4075 tono del sonido de cavar
+C 0x4078 tono del sonido de caer
+C 0x407D tono del sonido de nivel hecho
+C 0x4080 tono del sonido de guardia atrapado
+C 0x4084 sin sonido si no es cero
+C 0x4087 0 cinta, 0xFF memoria
+C 0x408A una velocidad intermedia
+C 0x408C cuadros por paso: cuanto menos, mas rapido
+C 0x408F hay memoria de sobra para niveles?
+C 0x4092 el codigo de JP
+C 0x4094 en el gancho de la interrupcion, H.KEYI
+C 0x4097 la rutina de cada cuadro
+C 0x40A0 los sprites, escondidos
+C 0x40A3 veinte figuras de sprite
+C 0x40A5 donde van en la VRAM
+L 0x40AE a_la_portada
+C 0x40AE al acabar la espera, la demostracion
+C 0x40B1 la pantalla de la licencia
+L 0x40B4 demostracion
+C 0x40B4 el nivel 2
+C 0x40B6 nivel
+C 0x40B9 al terminar, otra vez a la portada
+C 0x40BC adonde ir al acabar la demostracion
+C 0x40BF el guion: que tecla y hasta donde
+C 0x40C2 el guion de la demostracion
+C 0x40C5 empieza andando a la izquierda
+C 0x40C7 el mando: arriba, abajo, izquierda, derecha y dos botones
+L 0x40CD demostracion_ganada
+C 0x40CD el sonido de nivel hecho
+C 0x40D2 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x40D5 cuenta los puntos del premio
+L 0x40D8 premio_demostracion
+C 0x40D8 de uno en uno
+C 0x40DB al marcador
+C 0x40DF 0x0898: 2200 puntos
+C 0x40E9 un segundo mas
+L 0x40EB espera_sonido
+C 0x40EB sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x40EE todavia suena
+C 0x40F7 se cierra la pantalla en espiral
+C 0x40FA adonde ir al acabar la demostracion
+C 0x40FD a la portada
+L 0x40FE empieza_partida
+C 0x40FE en silencio
+C 0x40FF sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4103 los creditos
+C 0x4106 puntos a cero
+C 0x4109 las cuatro cifras bajas de los puntos
+C 0x410C las tres cifras altas de los puntos
+C 0x4111 y al marcador
+C 0x4114 nivel 1
+C 0x4117 nivel
+C 0x411B sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x411E cinco hombres
+C 0x4121 hombres que quedan
+C 0x4124 pantalla apagada mientras se pinta
+C 0x412A pantalla en negro
+L 0x412D empieza_nivel
+C 0x412D 127 bytes de los huecos, a cero
+C 0x412F los huecos abiertos: tiempo, fila y columna, hasta 27
+L 0x4133 borra_huecos
+C 0x4137 el marcador
+C 0x413A la raya y los letreros de abajo
+C 0x413D hombres y nivel
+C 0x4140 el mapa, los guardias y los sprites
+C 0x4143 las dos vueltas del bucle: despues de moverse...
+C 0x4146 adonde volver despues de moverse
+C 0x4149 ...y despues de caer
+C 0x414C adonde volver despues de caer
+C 0x414F la pantalla se abre en espiral
+C 0x4152 los sprites, por primera vez
+L 0x4158 espera_al_jugador
+C 0x4158 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x415B el jugador parpadea hasta que se toca algo
+C 0x415D avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x4160 sigue_esperando
+C 0x4160 ESC?
+C 0x416A el valor de no tocar nada
+C 0x416C los cursores, con un cero en el que se aprieta
+C 0x416F lee los mandos
+C 0x4172 los cursores, con un cero en el que se aprieta
+C 0x4175 todavia nada
+L 0x4179 a_jugar
+C 0x4179 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x417C deja de parpadear
+C 0x417E avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x4182 bucle_partida Una vuelta: jugador, guardias, huecos y choques
+C 0x4182 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x4185 sin parpadeo
+C 0x4187 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x418A ESC: a los mandatos
+L 0x4194 sigue_la_partida Tambien se vuelve aqui desde los mandatos
+C 0x4194 por donde va la excavacion
+C 0x4197 cavando no se mueve
+C 0x419A casilla y lo que asoma en ella
+C 0x419D cae?
+L 0x41A0 mueve_jugador
+C 0x41A3 anda, trepa o cava
+L 0x41A6 mueve_lo_demas
+C 0x41A6 en que casilla esta cada guardia
+C 0x41A9 los guardias
+C 0x41AC los huecos que se cierran
+C 0x41AF oro que queda
+C 0x41B8 ninguno: salen las escaleras escondidas
+C 0x41BB ya habian salido?
+C 0x41C4 y hay que estar arriba del todo
+C 0x41CB casi al borde
+C 0x41D3 nivel siguiente
+C 0x41D7 pasado el 90, otra vez el primero
+L 0x41DF nivel_siguiente
+C 0x41DF nivel
+C 0x41E2 un hombre mas por nivel
+C 0x41E6 99 como mucho
+L 0x41ED guarda_hombres
+C 0x41ED hombres que quedan
+C 0x41F0 el sonido de nivel hecho
+C 0x41F5 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x41F8 los 2200 puntos, uno a uno
+L 0x41FB premio_nivel
+C 0x4201 los sprites siguen vivos
+C 0x4206 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x420A 0x0898
+C 0x4215 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4219 se cierra en espiral
+L 0x421F sin_hombres
+C 0x4222 sin sprites
+C 0x4227 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x422A el letrero empieza a girar
+C 0x422C 1 mientras gira el letrero final
+C 0x422F por el primer dibujo
+C 0x4232 el paso siguiente del letrero
+C 0x4235 nueve vueltas
+C 0x4237 vueltas que le quedan al letrero
+L 0x423A espera_letrero
+C 0x423A 1 mientras gira el letrero final
+L 0x4240 fin_del_letrero
+C 0x4240 la pantalla del record, solo si se jugaba en los niveles de fabrica
+C 0x4243 y otra espera larga, o hasta que se toque algo
+L 0x4248 espera_tecla
+C 0x424F nada en el mando
+C 0x4254 ni en el teclado
+L 0x4259 gasta_tiempo
+C 0x4259 sumas que no sirven: solo gastan tiempo
+C 0x4262 hasta que HL sea cero
+C 0x4268 y vuelta a mirar
+L 0x426C fin_de_partida
+C 0x426F de los niveles de fabrica, a la portada
+C 0x4277 de los propios, otra partida
+L 0x427A pinta_y_espera
+C 0x427A la interrupcion copiara los sprites
+C 0x427F avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x4282 espera_pintado
+C 0x4282 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x428B otra_vuelta
+L 0x428E mira_choques
+C 0x428E 1 si lo han pillado
+C 0x4292 lo ha tapado un hueco al cerrarse
+C 0x4295 fila del jugador
+C 0x429B que hay en su casilla
+C 0x429E lo que hay en ella
+C 0x429F ladrillo: enterrado
+C 0x42A3 Y del jugador, en puntos
+C 0x42A7 X del jugador
+C 0x42AB el doble de los guardias que hay
+C 0x42AE cuantos guardias
+C 0x42B1 Y y X de los guardias, en puntos
+L 0x42B4 choque_con_guardia
+C 0x42B5 Y del jugador
+C 0x42B7 distancia en vertical
+C 0x42B8 menos de ocho puntos
+C 0x42BD o por el otro lado
+L 0x42C2 siguiente_guardia
+C 0x42C2 Y y X de cada uno
+C 0x42C6 ninguno: sigue la partida
+L 0x42C9 mira_en_horizontal
+C 0x42CB X del jugador
+C 0x42CD distancia en horizontal
+C 0x42CE menos de cinco puntos
+L 0x42D8 no_lo_toca
+L 0x42DC pillado
+C 0x42DE el doble de los guardias que hay
+C 0x42E3 que numero de guardia era
+C 0x42E5 lo que falta para que reaparezca cada guardia
+C 0x42F0 uno que esta reapareciendo no mata
+C 0x42F3 1 si lo han pillado
+C 0x42F6 el sonido de morir
+C 0x42FB sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x42FE cuadros por paso: cuanto menos, mas rapido
+C 0x4302 todo se para: un paso cada 60 cuadros
+C 0x4304 cuadros por paso: cuanto menos, mas rapido
+C 0x4307 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x430C avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x430F espera_pintado_2
+C 0x430F avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x4317 cuadros por paso: cuanto menos, mas rapido
+L 0x431A espera_sonido_de_morir
+C 0x431A sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4320 hombres que quedan
+C 0x4323 un hombre menos
+C 0x4324 era el ultimo
+C 0x432A sin sprites
+C 0x4332 se cierra en espiral
+C 0x4335 y el nivel, desde el principio
+L 0x4338 interrupcion En cada cuadro: sprites, marcador, sonido y letrero
+C 0x4338 tira la vuelta a la BIOS: se sale directamente al juego
+C 0x433C el VDP, sin avisos mientras se usa
+C 0x433F avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x4342 bit 7: sin sprites
+L 0x4349 mira_marcador
+C 0x4349 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x434C bit 2: sin marcador
+L 0x4353 sonido_y_letrero
+C 0x4356 cuenta para el ritmo del sonido
+C 0x4359 1 mientras gira el letrero final
+C 0x435C el letrero de fin
+C 0x4366 y sin sprites
+L 0x436B cuenta_cuadros
+C 0x436B cuenta de cuadros
+C 0x436F cuenta de cuadros
+C 0x4372 cuenta de seis cuadros del letrero
+C 0x4376 de cero a cinco
+L 0x437B sale_interrupcion
+C 0x437B cuenta de seis cuadros del letrero
+C 0x4381 los registros que apilo la BIOS
+C 0x4389 y los alternativos
+L 0x4391 copia_sprites Pasa las posiciones a la tabla de sprites cuando toca paso
+C 0x4391 cuadros desde el ultimo paso
+C 0x4395 cuadros desde el ultimo paso
+C 0x4398 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x439B han movido ya todos?
+C 0x43A0 cuadros desde el ultimo paso
+C 0x43A4 cuadros por paso: cuanto menos, mas rapido
+C 0x43A7 y ha pasado el tiempo de un paso
+C 0x43AB cuadros desde el ultimo paso
+C 0x43AE X del jugador, en puntos
+C 0x43B1 la figura es mas ancha que la casilla: tres puntos a la izquierda
+C 0x43B3 sprite del jugador: X
+C 0x43B6 Y del jugador, en puntos
+C 0x43B9 y seis mas arriba
+C 0x43BB sprite del jugador, listo para la pantalla: Y
+C 0x43BE figura del jugador
+C 0x43C1 sprite del jugador: figura
+C 0x43C4 los cinco guardias, igual
+C 0x43C6 B hace falta otra vez para las figuras
+C 0x43C7 Y y X de los guardias, en puntos
+C 0x43CA sprites de los guardias listos para la pantalla: Y y X
+L 0x43CD copia_guardia
+C 0x43DC y sus figuras
+C 0x43DF sprites de los guardias: figuras
+L 0x43E2 copia_figura
+C 0x43E8 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x43EB avisa de que ya esta copiado
+C 0x43ED avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x43F0 pinta_sprites
+C 0x43F0 la tabla de sprites
+C 0x43FA avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x43FD parpadeando?
+C 0x4401 cuenta de cuadros
+C 0x4404 ocho cuadros si y ocho no
+C 0x4408 color cero: no se ve
+C 0x4409 sprite del jugador: color
+L 0x440E jugador_blanco
+C 0x440E blanco
+C 0x4410 sprite del jugador: color
+L 0x4413 gira_el_orden
+C 0x4413 por que sprite se empieza a pintar
+C 0x4416 cada cuadro empieza por otro sprite
+C 0x4418 asi, si hay mas de cuatro en una linea, se van turnando
+L 0x441D orden_de_sprites
+C 0x441D por que sprite se empieza a pintar
+C 0x4420 la lista de donde sale cada byte
+C 0x4427 seis sprites
+L 0x4429 pinta_sprite
+C 0x442A cuatro bytes cada uno
+L 0x442C pinta_byte_de_sprite
+C 0x442F se ha acabado la lista
+C 0x4431 vuelve al principio
+L 0x4435 escribe_byte
+C 0x4435 el byte alto de la direccion
+C 0x4437 el dato
+C 0x4438 al VDP
+C 0x443E el sprite siguiente
+L 0x4474 mueve_o_cava
+C 0x4475 1 si hay un guardia justo debajo
+C 0x4478 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x447B cavar a la derecha
+L 0x4483 cava_izquierda_o_anda
+C 0x4483 cavar a la izquierda
+L 0x448B anda
+C 0x448B el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x448E el mando esta quieto?
+C 0x4492 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x4495 arriba
+C 0x4499 sube
+L 0x449C mando_izquierda
+C 0x449C el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x449F izquierda
+L 0x44A6 mando_derecha
+C 0x44A6 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x44A9 derecha
+L 0x44B0 mando_abajo
+C 0x44B0 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x44B3 abajo
+L 0x44BA fin_mando
+L 0x44BB con_el_teclado
+C 0x44BB los cursores, con un cero en el que se aprieta
+C 0x44BE arriba
+L 0x44C5 tecla_derecha
+C 0x44C5 los cursores, con un cero en el que se aprieta
+C 0x44C8 derecha
+L 0x44CF tecla_izquierda
+C 0x44CF los cursores, con un cero en el que se aprieta
+C 0x44D2 izquierda
+L 0x44DA tecla_abajo
+C 0x44DA los cursores, con un cero en el que se aprieta
+C 0x44DD abajo
+L 0x44E4 fin_teclado
+L 0x44E5 sube
+C 0x44E5 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+C 0x44E8 centrado en su casilla?
+C 0x44EC columna del jugador
+C 0x44F0 fila del jugador
+C 0x44F3 la de encima
+C 0x44F8 lo que hay en ella
+C 0x44F9 ladrillo
+C 0x44FD piedra
+C 0x4501 ladrillo falso
+C 0x4505 arriba del todo
+C 0x450D la suya
+C 0x450E lo que hay en ella
+C 0x450F hay oro?
+C 0x4511 lo coge
+C 0x4514 para subir hace falta una escalera
+C 0x4518 se centra en ella
+L 0x451B sube_un_paso
+C 0x451B los cursores, con un cero en el que se aprieta
+C 0x451E anula el ir de lado, para que la tecla no se quede
+C 0x4520 los cursores, con un cero en el que se aprieta
+C 0x4523 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x4526 y en el mando
+C 0x4528 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x452B Y del jugador, en puntos
+C 0x452E dos puntos arriba
+L 0x4530 figura_de_trepar
+C 0x4530 figura de trepar que toca
+C 0x4533 la figura siguiente
+C 0x4537 tras la tercera, la primera
+C 0x453D figura de trepar que toca
+L 0x4540 pon_figura_de_trepar
+C 0x4540 figura de trepar que toca
+C 0x4543 figura del jugador
+L 0x4546 no_se_mueve
+L 0x4547 baja
+C 0x4547 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+C 0x454E columna del jugador
+C 0x4552 fila del jugador
+C 0x4556 la de debajo
+C 0x455A lo que hay en ella
+C 0x455B ladrillo
+C 0x455F piedra
+C 0x4565 abajo del todo
+C 0x456C la suya
+C 0x456F lo que hay en ella
+C 0x4570 en una cuerda
+C 0x4574 se suelta: tres pasos sin agarrarse
+C 0x4576 pasos que faltan para volver a agarrarse a una cuerda
+L 0x4579 baja_un_paso
+C 0x4579 centrado en la columna
+C 0x457C Y del jugador, en puntos
+C 0x457F dos puntos abajo
+L 0x4584 hay_guardia_debajo
+C 0x4584 fila del jugador
+C 0x4588 la casilla de debajo
+C 0x4589 columna del jugador
+C 0x458D el doble de los guardias que hay
+C 0x4590 cuantos guardias
+C 0x4593 fila y columna de los guardias
+L 0x4596 mira_columna_guardia
+L 0x459A otro_guardia
+L 0x459F mira_fila_guardia
+C 0x45A5 lo hay: hara de suelo
+C 0x45A7 1 si hay un guardia justo debajo
+L 0x45AB derecha
+C 0x45AE donde esta
+C 0x45B2 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x45B5 mas alla de la mitad cuenta la siguiente
+L 0x45BA derecha_casilla
+C 0x45BA fila del jugador
+C 0x45C1 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x45C4 en el centro justo se mira la de al lado
+C 0x45C8 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x45CF lo que hay en ella
+C 0x45D0 oro
+L 0x45D5 mira_la_derecha
+C 0x45D6 lo que hay en ella
+C 0x45D7 ladrillo falso
+C 0x45DB ladrillo
+C 0x45DF piedra
+C 0x45E3 cuerda
+L 0x45EB va_por_cuerda
+L 0x45EC guarda_si_anda
+C 0x45EC 1 si anda, 0 si va por la cuerda
+C 0x45EF columna del jugador
+C 0x45F2 el borde del mapa
+C 0x45F6 se centra en la fila
+L 0x45F9 derecha_un_paso
+C 0x45F9 los cursores, con un cero en el que se aprieta
+C 0x45FC anula el bajar
+C 0x45FE los cursores, con un cero en el que se aprieta
+C 0x4601 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x4606 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x460A pasos que faltan para volver a agarrarse a una cuerda
+C 0x460D X del jugador, en puntos
+C 0x4610 dos puntos a la derecha
+C 0x4612 1 si anda, 0 si va por la cuerda
+C 0x4618 figura de andar a la derecha que toca
+C 0x461B la figura siguiente
+C 0x461F tras la tercera, la primera
+L 0x4626 pon_figura_1
+L 0x4628 cuerda_derecha
+C 0x4628 figura de la cuerda a la derecha que toca
+C 0x462B la figura siguiente
+C 0x462F tras la tercera, la primera
+L 0x4636 pon_figura_2
+C 0x4636 figura del jugador
+L 0x4639 fin_derecha
+L 0x463A izquierda
+C 0x463D donde esta
+C 0x4641 fila del jugador
+C 0x4648 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x464B en el centro justo se mira la de al lado
+C 0x464F lo que hay en ella
+C 0x4650 oro
+C 0x4656 lo que hay en ella
+C 0x4657 ladrillo falso
+C 0x465B ladrillo
+C 0x465F piedra
+C 0x4663 cuerda
+L 0x466B va_por_cuerda_izq
+L 0x466C guarda_si_anda_izq
+C 0x466C 1 si anda, 0 si va por la cuerda
+C 0x466F columna del jugador
+C 0x4672 el borde del mapa
+C 0x4676 se centra en la fila
+L 0x4679 izquierda_un_paso
+C 0x4679 los cursores, con un cero en el que se aprieta
+C 0x467C anula el bajar
+C 0x467E los cursores, con un cero en el que se aprieta
+C 0x4681 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x4686 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x468A pasos que faltan para volver a agarrarse a una cuerda
+C 0x468D X del jugador, en puntos
+C 0x4690 dos puntos a la izquierda
+C 0x4692 1 si anda, 0 si va por la cuerda
+C 0x4698 figura de andar a la izquierda que toca
+C 0x469B la figura siguiente
+C 0x469F tras la tercera, la primera
+L 0x46A6 pon_figura_3
+L 0x46A8 cuerda_izquierda
+C 0x46A8 figura de la cuerda a la izquierda que toca
+C 0x46AB la figura siguiente
+C 0x46AF tras la tercera, la primera
+L 0x46B6 pon_figura_4
+C 0x46B6 figura del jugador
+L 0x46B9 fin_izquierda
+L 0x46BA cae_o_no Si no hay nada debajo, cae dos puntos y no obedece
+C 0x46BA 1 si hay un guardia justo debajo
+C 0x46BE un guardia debajo lo sostiene
+C 0x46C1 X del jugador, en puntos
+C 0x46C4 y tambien si esta de pie encima de uno
+C 0x46C7 Y del jugador, en puntos
+C 0x46CB Y y X de los guardias, en puntos
+L 0x46D0 sobre_guardia
+C 0x46D3 distancia en horizontal
+L 0x46DE otro_guardia_de_suelo
+L 0x46E4 sobre_guardia_alto
+C 0x46E8 y no mas de doce puntos por debajo
+L 0x46F0 que_pisa
+C 0x46F0 fila del jugador
+C 0x46F4 columna del jugador
+C 0x46F8 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x46FB entre dos columnas: mira tambien la otra
+C 0x46FF la de abajo a la derecha
+C 0x4704 lo que hay en ella
+C 0x4706 nada
+C 0x4709 ladrillo falso
+C 0x470D cuerda
+C 0x4711 oro
+C 0x4715 hueco abierto
+L 0x4719 se_queda_en_su_columna
+L 0x471A mira_su_casilla
+C 0x471D lo que hay en ella
+C 0x471E nada
+C 0x4722 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+C 0x4725 al pasar por la mitad de la casilla
+C 0x472A cayendo tambien se coge el oro
+C 0x472C lo coge
+L 0x472F puede_caer_por_ella
+C 0x472F lo que haya en su casilla
+C 0x4730 oro: por ahi se cae
+C 0x4734 cuerda: puede que si
+C 0x4738 un hueco abierto
+C 0x473C ladrillo falso
+L 0x4740 a_media_casilla
+C 0x4740 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+C 0x4743 todavia dentro de la casilla
+L 0x4747 mira_lo_de_debajo
+C 0x474B la de debajo
+C 0x474C lo que hay en ella
+C 0x474E ladrillo
+C 0x4752 piedra
+C 0x4756 escalera
+C 0x4764 pasos que faltan para volver a agarrarse a una cuerda
+C 0x4767 acaba de soltarse de la cuerda?
+L 0x476B es_el_fondo
+C 0x476B fila del jugador
+C 0x476E la ultima fila siempre sostiene
+L 0x4772 cae
+C 0x4772 1 si esta cayendo
+C 0x4778 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x477B el sonido de caer
+C 0x477D sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4782 1 si esta cayendo
+L 0x4785 cae_un_paso
+C 0x4785 cae derecho por el centro de la columna
+C 0x4788 Y del jugador, en puntos
+C 0x478B dos puntos abajo
+C 0x478D pasos que faltan para volver a agarrarse a una cuerda
+C 0x4793 un paso menos para poder agarrarse
+C 0x4794 pasos que faltan para volver a agarrarse a una cuerda
+L 0x4797 figura_de_caer
+C 0x4797 la figura con los brazos en alto
+C 0x4799 figura del jugador
+C 0x479F adonde volver despues de caer
+C 0x47A2 a mover lo demas, sin leer el mando
+L 0x47A3 no_cae
+C 0x47A3 1 si esta cayendo
+C 0x47AA 1 si esta cayendo
+C 0x47AD sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x47B0 se calla el sonido de caer
+C 0x47B2 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x47B5 obedece
+C 0x47B5 adonde volver despues de moverse
+C 0x47B8 a leer el mando
+L 0x47B9 cava_a_la_derecha
+C 0x47B9 por donde va la excavacion
+C 0x47BD ya habia empezado
+C 0x47BF columna del jugador
+C 0x47C3 al lado tiene que estar vacio
+C 0x47C4 fila del jugador
+C 0x47C8 la casilla de su derecha
+C 0x47CB lo que hay en ella
+C 0x47CC nada
+C 0x47CF hueco abierto
+L 0x47D3 cava_dcha_apoyo
+C 0x47D3 cuanto asoma
+C 0x47D6 asoma a la otra casilla?
+C 0x47DB lo que hay en ella
+C 0x47DC al lado, una escalera o una cuerda no estorban
+C 0x47E0 cuerda
+C 0x47E5 la fila de debajo
+C 0x47E9 lo que hay en ella
+C 0x47EA ladrillo
+C 0x47EE piedra
+L 0x47F2 cava_dcha_vuelve
+L 0x47F4 cava_dcha_suelo
+C 0x47F8 lo que hay en ella
+C 0x47F9 y debajo del hueco, un ladrillo de verdad
+C 0x4800 columna del jugador
+C 0x4804 fila del jugador
+C 0x4807 se coloca justo en su casilla
+L 0x480A sigue_cavando_dcha
+C 0x480A hay un guardia encima?
+C 0x480D 1 si un guardia ha tapado la excavacion
+C 0x4811 entonces se deja a medias
+C 0x4817 columna del jugador
+C 0x481B fila del jugador
+C 0x481F por donde va la excavacion
+C 0x4822 un paso mas
+C 0x4823 el jugador mirando a la derecha con el soplete
+C 0x4825 figura del jugador
+C 0x4829 paso 1: guarda el ladrillo y dibuja el primer golpe
+C 0x482D pasos 3, 5 y 7: los siguientes
+C 0x4839 paso 9: hueco abierto
+L 0x483F deja_de_cavar_dcha
+C 0x483F que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4842 fuera el aviso
+C 0x4844 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4847 fin_cava_dcha
+L 0x4848 cava_dcha_1
+C 0x4848 la columna de la derecha
+C 0x484C lo que hay en ella
+C 0x484D lo que habia, para luego
+C 0x4850 el VDP, sin avisos
+C 0x4853 el fogonazo
+C 0x4858 la fila de debajo
+C 0x4859 y el ladrillo con el primer bocado
+C 0x485E y con avisos
+C 0x4861 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4864 el sonido de cavar
+C 0x4866 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x486B cava_dcha_3
+C 0x486B la columna de la derecha
+C 0x486F fogonazo
+C 0x4874 la fila de debajo
+C 0x4875 y segundo bocado
+L 0x487F cava_dcha_5
+C 0x487F la columna de la derecha
+C 0x4883 fogonazo
+C 0x4888 la fila de debajo
+C 0x4889 y tercero
+L 0x4893 cava_dcha_7
+C 0x4893 la columna de la derecha
+C 0x4897 sin fogonazo
+C 0x489B la fila de debajo
+C 0x489C y casi nada de ladrillo
+L 0x48A6 cava_dcha_9
+C 0x48A6 la columna de la derecha
+C 0x48A7 y la fila de debajo
+C 0x48AB vuelve lo que habia al lado
+C 0x48B5 por donde va la excavacion
+C 0x48BB hueco
+C 0x48BE a la lista de los que se cierran
+C 0x48C2 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x48C8 cava_a_la_izquierda
+C 0x48C8 por donde va la excavacion
+C 0x48CC ya habia empezado
+C 0x48CE columna del jugador
+C 0x48D2 al lado tiene que estar vacio
+C 0x48D3 fila del jugador
+C 0x48D7 la casilla de su izquierda
+C 0x48DA lo que hay en ella
+C 0x48DB nada
+C 0x48DE hueco abierto
+L 0x48E2 cava_izq_suelo
+C 0x48E3 la de debajo
+C 0x48E6 lo que hay en ella
+C 0x48E7 y debajo del hueco, un ladrillo de verdad
+C 0x48EE columna del jugador
+C 0x48F2 fila del jugador
+C 0x48F5 se coloca justo en su casilla
+L 0x48F8 sigue_cavando_izq
+C 0x48F8 hay un guardia encima?
+C 0x48FB 1 si un guardia ha tapado la excavacion
+C 0x48FF entonces se deja a medias
+C 0x4905 columna del jugador
+C 0x4909 fila del jugador
+C 0x490D por donde va la excavacion
+C 0x4910 un paso mas
+C 0x4911 el jugador mirando a la izquierda con el soplete
+C 0x4913 figura del jugador
+C 0x4917 paso 1
+C 0x491B pasos 3, 5 y 7
+C 0x4927 paso 9: hueco abierto
+L 0x492D deja_de_cavar_izq
+C 0x492D que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4930 fuera el aviso
+C 0x4932 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4935 fin_cava_izq
+L 0x4936 cava_izq_1
+C 0x4936 la columna de la izquierda
+C 0x493A lo que hay en ella
+C 0x493B lo que habia, para luego
+C 0x493E el VDP, sin avisos
+C 0x4941 fogonazo
+C 0x4946 la fila de debajo
+C 0x4947 y primer bocado
+C 0x494C y con avisos
+C 0x494F sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4952 el sonido de cavar
+C 0x4954 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x4959 cava_izq_3
+C 0x4959 la columna de la izquierda
+C 0x495D fogonazo
+C 0x4962 la fila de debajo
+C 0x4963 y segundo bocado
+L 0x496D cava_izq_5
+C 0x496D la columna de la izquierda
+C 0x4971 fogonazo
+C 0x4976 la fila de debajo
+C 0x4977 y tercero
+L 0x4981 cava_izq_7
+C 0x4981 la columna de la izquierda
+C 0x4985 sin fogonazo
+C 0x4989 la fila de debajo
+C 0x498A y casi nada de ladrillo
+L 0x4994 cava_izq_9
+C 0x4994 la columna de la izquierda
+C 0x4995 y la fila de debajo
+C 0x4999 vuelve lo que habia al lado
+C 0x49A3 por donde va la excavacion
+C 0x49A9 hueco
+C 0x49AC a la lista de los que se cierran
+C 0x49B0 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x49B6 guardia_a_la_izquierda
+C 0x49B6 fila del jugador
+C 0x49BA columna del jugador
+C 0x49BE la casilla de la izquierda
+L 0x49C1 guardia_a_la_derecha
+C 0x49C1 fila del jugador
+C 0x49C5 columna del jugador
+C 0x49C9 la de la derecha
+L 0x49CA guardia_en_casilla
+C 0x49CA el doble de los guardias que hay
+C 0x49D0 fila y columna de los guardias
+L 0x49D3 guardia_en_fila
+L 0x49D8 guardia_siguiente
+C 0x49DD 1 si un guardia ha tapado la excavacion
+L 0x49E1 guardia_en_columna
+L 0x49E8 si_lo_hay
+C 0x49EA 1 si un guardia ha tapado la excavacion
+L 0x49EE excavacion_tapada
+C 0x49F1 el ladrillo queda como estaba
+C 0x49F7 por donde va la excavacion
+C 0x49FD y al lado, lo que hubiera
+L 0x4A04 olvida_excavacion
+C 0x4A08 por donde va la excavacion
+C 0x4A0B que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4A0F coge_oro
+C 0x4A12 columna del jugador
+C 0x4A16 fila del jugador
+C 0x4A1A la casilla donde esta
+C 0x4A1E la casilla, vacia
+C 0x4A1F a la pantalla
+C 0x4A22 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4A25 uno menos
+C 0x4A26 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4A29 250 puntos
+C 0x4A2C al marcador
+C 0x4A2F sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x4A32 el sonido del oro
+C 0x4A34 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x4A3B coloca_a_todos De casillas a puntos, para el jugador y los guardias
+C 0x4A3B el jugador
+C 0x4A3E lo que asoma a la derecha en su columna, de 0 a 7
+C 0x4A41 sus puntos en pantalla
+C 0x4A47 el doble de los guardias que hay
+C 0x4A4D la tabla con las direcciones de cada guardia
+L 0x4A50 coloca_guardia
+C 0x4A54 donde van sus puntos
+C 0x4A62 a su sitio
+C 0x4A6C el doble de los guardias que hay
+C 0x4A72 los que faltan hasta cinco...
+C 0x4A73 ya estan los cinco
+C 0x4A77 fila y columna de los guardias
+C 0x4A7C ...en una fila que no existe
+L 0x4A7E guardia_que_no_hay
+L 0x4A82 fin_coloca
+L 0x4AA1 apunta_hueco
+C 0x4AA1 27 huecos como mucho
+C 0x4AA3 los huecos abiertos: tiempo, fila y columna, hasta 27
+L 0x4AA6 busca_sitio
+C 0x4AA7 libre
+C 0x4AAD tres bytes por hueco
+L 0x4AB0 hueco_nuevo
+C 0x4AB0 se cerrara dentro de 178 vueltas
+L 0x4AB8 cierra_huecos
+C 0x4ABA los huecos abiertos: tiempo, fila y columna, hasta 27
+L 0x4ABD mira_hueco
+C 0x4ABF este no se usa
+L 0x4AC2 hueco_libre
+L 0x4AC5 siguiente_hueco
+L 0x4AC9 hueco_abierto
+C 0x4AC9 una vuelta menos
+C 0x4ACC aun no
+C 0x4AD3 hay algun guardia dentro?
+C 0x4ADA fila y columna de los guardias
+C 0x4AE1 fila y columna de los guardias
+C 0x4AE8 fila y columna de los guardias
+C 0x4AEF fila y columna de los guardias
+C 0x4AF6 o el jugador?
+C 0x4AFD el VDP, sin avisos
+C 0x4B03 lo que hay en ella
+C 0x4B04 habia caido oro dentro
+C 0x4B09 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4B0C se pierde, pero cuenta como cogido
+C 0x4B0D oro que queda; 0xFFFF cuando ya han salido las escaleras
+L 0x4B11 hueco_cerrado
+C 0x4B11 otra vez ladrillo
+C 0x4B14 a la pantalla
+L 0x4B1E hueco_casi_cerrado
+C 0x4B1E a falta de 8 vueltas
+C 0x4B2A el dibujo medio lleno
+L 0x4B36 hueco_cerrandose
+C 0x4B36 a falta de 16
+C 0x4B43 el dibujo con el fondo lleno
+L 0x4B50 tapa_guardia_1 Si estaba en esa casilla, reaparece arriba
+C 0x4B50 fila y columna de los guardias
+C 0x4B56 30 vueltas sin poder matar
+C 0x4B58 lo que falta para que reaparezca cada guardia
+C 0x4B5B una columna libre al azar
+C 0x4B5E fila y columna de los guardias
+C 0x4B63 fila y columna de los guardias
+C 0x4B66 a puntos de pantalla
+C 0x4B6C la figura de reaparecer
+C 0x4B6E figura de cada guardia
+C 0x4B74 si llevaba oro, se pierde
+L 0x4B79 tapa_guardia_2
+C 0x4B79 fila y columna de los guardias
+C 0x4B7F 30 vueltas
+C 0x4B81 lo que falta para que reaparezca cada guardia
+C 0x4B84 columna al azar
+C 0x4B87 fila y columna de los guardias
+C 0x4B8C fila y columna de los guardias
+C 0x4B8F Y y X de los guardias, en puntos
+C 0x4B95 la figura de reaparecer
+C 0x4B97 figura de cada guardia
+C 0x4B9D su oro
+L 0x4BA2 tapa_guardia_3
+C 0x4BA2 fila y columna de los guardias
+C 0x4BA8 30 vueltas
+C 0x4BAA lo que falta para que reaparezca cada guardia
+C 0x4BAD columna al azar
+C 0x4BB0 fila y columna de los guardias
+C 0x4BB5 fila y columna de los guardias
+C 0x4BB8 Y y X de los guardias, en puntos
+C 0x4BBE la figura de reaparecer
+C 0x4BC0 figura de cada guardia
+C 0x4BC6 su oro
+L 0x4BCB tapa_guardia_4
+C 0x4BCB fila y columna de los guardias
+C 0x4BD1 30 vueltas
+C 0x4BD3 lo que falta para que reaparezca cada guardia
+C 0x4BD6 columna al azar
+C 0x4BD9 fila y columna de los guardias
+C 0x4BDE fila y columna de los guardias
+C 0x4BE1 Y y X de los guardias, en puntos
+C 0x4BE7 la figura de reaparecer
+C 0x4BE9 y la figura
+C 0x4BEF su oro
+L 0x4BF4 tapa_guardia_5
+C 0x4BF4 fila y columna de los guardias
+C 0x4BFA 30 vueltas
+C 0x4BFC lo que falta para que reaparezca cada guardia
+C 0x4BFF columna al azar
+C 0x4C02 fila y columna de los guardias
+C 0x4C07 fila y columna de los guardias
+C 0x4C0A Y y X de los guardias, en puntos
+C 0x4C10 la figura de reaparecer
+C 0x4C12 figura de cada guardia
+C 0x4C18 su oro
+L 0x4C1D tapa_jugador
+C 0x4C1D fila del jugador
+C 0x4C23 lo mirara el bucle en la misma vuelta
+C 0x4C25 1 si lo han pillado
+L 0x4C28 fin_tapa_jugador
+L 0x4C29 pierde_su_oro
+C 0x4C29 1 si el guardia que toca lleva oro
+C 0x4C2F no llevaba
+C 0x4C35 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4C38 cuenta como cogido: el nivel se puede acabar igual
+C 0x4C39 oro que queda; 0xFFFF cuando ya han salido las escaleras
+L 0x4C3C fin_pierde_oro
+L 0x4C3D pinta_portada
+C 0x4C41 LICENSED FROM
+C 0x4C4B BRODERBUND SOFTWARE
+C 0x4C55 COPYRIGHT 1983
+C 0x4C5F BY DOUG SMITH
+C 0x4C69 y el dibujo del titulo, a trozos
+C 0x4C97 dos caracteres sueltos
+C 0x4CA9 una escalera
+L 0x4CAE escalera_de_portada
+C 0x4CB6 las letras grandes
+L 0x4CB9 letra_grande
+C 0x4CBA 0xFF cierra la lista
+C 0x4CC3 el primer caracter y donde va
+L 0x4D54 letra_de_3_por_3
+C 0x4D54 tres filas
+L 0x4D56 fila_de_letra
+C 0x4D56 de tres
+L 0x4D58 trozo_de_letra
+C 0x4D59 el trozo
+C 0x4D5C el siguiente dibujo
+C 0x4D5D a su derecha
+C 0x4D61 en el juego de caracteres, la fila de abajo esta 16 mas alla
+C 0x4D64 la fila de debajo
+C 0x4D65 tres columnas atras
+L 0x4D6C pinta_parte_de_abajo La raya del suelo y los letreros SCORE, MEN y LEVEL
+C 0x4D79 28 trozos de raya
+L 0x4D7D trozo_de_raya
+C 0x4D91 SCORE
+C 0x4D9B MEN
+C 0x4DA5 LEVEL
+C 0x4DAF y la ultima fila en blanco
+L 0x4DB1 blanco_de_abajo
+C 0x4DB1 nada
+C 0x4DB7 las 32 columnas
+L 0x4DD5 escribe_texto Desde HL, en columna D y fila E, hasta un 0xFF
+C 0x4DD5 la columna y la fila se devuelven como estaban
+L 0x4DD7 escribe_letra
+C 0x4DD7 una letra
+C 0x4DDD a la pantalla
+C 0x4DE1 la columna siguiente
+L 0x4DE5 fin_texto
+L 0x4DE8 colores_de_guardias
+C 0x4DE8 el doble de los guardias que hay
+C 0x4DF3 sprites de los guardias: colores
+C 0x4DF6 rojo para los que hay
+L 0x4DF8 guardia_rojo
+C 0x4E01 y sin color los demas
+L 0x4E02 guardia_sin_color
+L 0x4E06 fin_colores
+L 0x4E07 lee_mandos
+C 0x4E0A elige el puerto 1
+C 0x4E11 y lo lee
+C 0x4E16 seis bits: apretado es un cero
+C 0x4E18 boton 2: cavar a la derecha
+C 0x4E1C que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4E20 si no estaba cavando ya
+C 0x4E24 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4E29 boton_1
+C 0x4E29 boton 1: cavar a la izquierda
+C 0x4E2D que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4E35 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4E38 mira_teclado
+C 0x4E38 el mando: arriba, abajo, izquierda, derecha y dos botones
+C 0x4E3B si se usa el mando, el teclado no cuenta
+C 0x4E3F los cursores y el espacio
+C 0x4E44 el resto de teclas de la fila, fuera
+C 0x4E48 la fila de la X y la Z
+C 0x4E4E solo esas dos
+C 0x4E50 cuatro sitios a la derecha, a los huecos que han quedado
+C 0x4E59 los cursores, con un cero en el que se aprieta
+C 0x4E5C la X: cavar a la derecha
+C 0x4E60 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4E68 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4E6D tecla_z
+C 0x4E6D la Z: cavar a la izquierda
+C 0x4E71 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x4E79 que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x4E7C tecla_espacio
+C 0x4E7C los cursores, con un cero en el que se aprieta
+C 0x4E7F el espacio: quieto
+L 0x4E83 sin_teclado
+C 0x4E85 los cursores, con un cero en el que se aprieta
+L 0x4E88 fin_mandos
+L 0x4E8C salen_las_escaleras
+C 0x4E8C el VDP, sin avisos
+C 0x4E8F hay alguna escondida?
+C 0x4E92 bytes de la lista de escaleras escondidas
+C 0x4E9A dos bytes por escalera
+C 0x4E9F la lista
+L 0x4EA2 saca_escalera
+C 0x4EA2 cuantas faltan
+C 0x4EA8 su casilla
+C 0x4EAB escalera de verdad
+C 0x4EAF y a la pantalla
+C 0x4EB5 una menos
+C 0x4EB8 hasta que DE sea cero
+L 0x4EBE escaleras_fuera
+C 0x4EBE la marca de que ya han salido
+C 0x4EC1 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4EC4 y con avisos
+L 0x4EC8 prepara_mapa
+C 0x4EC8 trae el nivel a 0xE400
+C 0x4ECE oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4ED1 bytes de la lista de escaleras escondidas
+C 0x4ED4 el mapa en juego: 32 por 16 casillas, un byte cada una
+L 0x4ED9 prepara_fila
+L 0x4EDB prepara_casilla
+C 0x4EDC la mira
+C 0x4EE1 32 columnas
+C 0x4EE8 16 filas
+L 0x4EEF apunta_casilla
+C 0x4EF3 escalera escondida
+C 0x4EF7 las escaleras escondidas del nivel: fila y columna
+C 0x4EFA bytes de la lista de escaleras escondidas
+C 0x4EFF su fila...
+C 0x4F01 ...y su columna, a la lista
+C 0x4F05 bytes de la lista de escaleras escondidas
+C 0x4F09 y en su sitio, nada
+L 0x4F0B mira_si_es_oro
+C 0x4F0C oro
+C 0x4F10 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x4F13 uno mas
+C 0x4F14 oro que queda; 0xFFFF cuando ya han salido las escaleras
+L 0x4F17 fin_apunta
+L 0x4F1B pinta_nivel
+C 0x4F1E hay jugador?
+C 0x4F26 sin jugador no se puede jugar
+C 0x4F29 y guardias?
+C 0x4F31 sin guardias, tampoco
+C 0x4F34 sin sprites
+C 0x4F3F el doble de los guardias que hay
+C 0x4F43 16 filas
+L 0x4F45 pinta_fila
+C 0x4F47 32 columnas
+L 0x4F49 pinta_casilla
+C 0x4F4D lo que hay en ella
+C 0x4F4E el jugador
+C 0x4F53 un guardia
+C 0x4F58 una escalera escondida
+C 0x4F5D un ladrillo falso
+C 0x4F62 a la pantalla
+C 0x4F6D lo que asoman, a cero
+C 0x4F70 lo que asoman los guardias en su casilla
+L 0x4F73 sin_asomar
+C 0x4F75 los diez bytes
+C 0x4F77 sus colores
+C 0x4F7A las figuras de salida
+C 0x4F7D y su sitio en la pantalla
+L 0x4F81 aqui_el_jugador
+C 0x4F82 columna del jugador
+C 0x4F86 fila del jugador
+C 0x4F8D su casilla queda vacia
+C 0x4F8E lo que asoma a la derecha en su columna, de 0 a 7
+C 0x4F91 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+L 0x4F95 aqui_un_guardia
+C 0x4F9B su casilla queda vacia
+C 0x4F9C el doble de los guardias que hay
+C 0x4F9F dos bytes por guardia
+C 0x4FA5 fila y columna de los guardias
+C 0x4FAF el doble de los guardias que hay
+L 0x4FB6 aqui_escondida
+C 0x4FB8 no se ve ni se pisa
+L 0x4FBA aqui_falso
+C 0x4FBA se dibuja igual que uno de verdad
+L 0x4FBD a_puntos De casilla a puntos de pantalla: X por 8 y Y por 10
+C 0x4FBF por ocho
+C 0x4FC5 el centro de la columna
+C 0x4FCA la X, a su sitio
+C 0x4FCD un byte antes en los tres: la fila
+C 0x4FD2 por diez
+C 0x4FDA el centro de la fila
+C 0x4FDD la Y, a su sitio
+L 0x4FDF sube_figuras B figuras de diez bytes, cada 32
+L 0x4FE3 sube_figura
+C 0x4FEB diez lineas de alto
+L 0x4FED sube_linea
+C 0x4FED una linea
+C 0x4FF1 las diez
+C 0x4FF3 la siguiente
+C 0x4FFA y todo como estaba
+L 0x4FFF casilla_del_mapa HL = casilla de la fila E y columna D
+C 0x5004 el mapa en juego
+L 0x500B por_32 HL = E * 32 + D
+C 0x500F la fila, por dos
+C 0x5010 por cuatro
+C 0x5011 por ocho
+C 0x5012 por dieciseis
+C 0x5013 por 32
+C 0x5017 y la columna
+L 0x501A escribe_vram Escribe A sin tocar nada mas
+L 0x5026 vdp_sin_avisos
+C 0x5027 registro 1 con 0xC2: el VDP deja de interrumpir
+L 0x502D vdp_con_avisos
+C 0x502E y con 0xE2, vuelve
+L 0x5034 direccion_de_dibujo Cada casilla mide diez lineas: E * 10 lineas y D columnas
+C 0x5037 la fila por 10, repartida en caracter y linea
+C 0x504F la columna por 8
+C 0x5058 la linea dentro del caracter
+L 0x505D dibujo_del_caracter HL = BC + A * 10
+C 0x5062 el doble
+C 0x5065 por cuatro
+C 0x5066 y por ocho
+C 0x5067 ocho mas dos: diez
+C 0x5068 desde donde empiezan los dibujos
+L 0x506C pinta_dibujo
+C 0x5070 donde empiezan los dibujos
+C 0x5073 de que dibujo se trata
+C 0x5079 y donde va
+C 0x507F lineas que caben en este caracter
+C 0x5084 las mismas lineas
+L 0x508E pinta_arriba
+C 0x5096 y las que quedan
+C 0x509A las que faltan hasta diez
+C 0x50A1 vuelve ocho lineas atras
+C 0x50A4 en el caracter de debajo
+L 0x50AD pinta_abajo
+C 0x50AD una linea
+C 0x50AE al VDP
+C 0x50B3 y todo como estaba
+L 0x50B8 pinta A en la columna D y la fila E: dibujo y color
+C 0x50B8 los dibujos
+C 0x50C1 los colores
+C 0x50C4 su tabla
+L 0x50CA multiplica HL = HL por DE: nadie la llama
+C 0x50D1 quince bits
+L 0x50D3 multiplica_bit
+L 0x50DA multiplica_sigue
+C 0x50DA el resultado, al doble
+C 0x50DE los quince
+L 0x50E3 fin_multiplica
+L 0x50E6 suma_puntos DE puntos mas
+C 0x50EA las cuatro cifras bajas de los puntos
+C 0x50F0 10000
+C 0x50F8 las cuatro cifras bajas de los puntos
+C 0x50FB las tres cifras altas de los puntos
+C 0x50FE las cifras altas, una mas
+C 0x50FF mil: ya no cabe
+C 0x5109 9.999.999 y no pasa
+C 0x510C las cuatro cifras bajas de los puntos
+L 0x5112 guarda_altas
+C 0x5112 las tres cifras altas de los puntos
+L 0x5117 guarda_bajas
+C 0x5117 las cuatro cifras bajas de los puntos
+L 0x511B puntos_a_letras
+C 0x511B las cuatro cifras bajas de los puntos
+C 0x511E los puntos en letras: cifras bajas
+C 0x5121 a letras
+C 0x5124 las tres cifras altas de los puntos
+C 0x5127 los puntos en letras: cifras altas
+C 0x512A y las altas
+L 0x5132 pinta_hombres_y_nivel
+C 0x5136 hombres que quedan
+C 0x5139 los hombres en letras
+C 0x513C a letras
+C 0x513F nivel
+C 0x5142 el nivel en letras
+C 0x5145 a letras
+C 0x5148 columna 18
+C 0x514C los hombres en letras
+C 0x5152 columna 27
+C 0x5156 el nivel en letras
+C 0x5159 tres cifras
+L 0x5161 centra_columna_jugador
+C 0x5163 columna del jugador
+C 0x5166 X del jugador, en puntos
+L 0x516F centra_fila_jugador
+C 0x5171 fila del jugador
+C 0x5174 Y del jugador, en puntos
+L 0x517D centra_columna_guardia
+C 0x517F columna del guardia que toca
+C 0x5182 X del guardia que toca, en puntos
+L 0x518B centra_fila_guardia
+C 0x518D fila del guardia que toca
+C 0x5190 Y del guardia que toca, en puntos
+L 0x5199 columna_a_puntos
+C 0x519B por ocho
+C 0x51A1 el centro
+L 0x51A6 fila_a_puntos
+C 0x51A9 por diez: el doble...
+C 0x51B0 ...mas ocho veces
+C 0x51B1 el centro
+L 0x51B7 casilla_del_jugador
+C 0x51B7 columna del jugador
+C 0x51BA X del jugador, en puntos
+C 0x51BD lo que asoma a la derecha en su columna, de 0 a 7
+C 0x51C0 X entre 8
+C 0x51C3 fila del jugador
+C 0x51C6 Y del jugador, en puntos
+C 0x51C9 lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+C 0x51CC Y entre 10
+L 0x51D0 casillas_de_guardias
+C 0x51D0 el doble de los guardias que hay
+C 0x51D6 la tabla con sus direcciones
+L 0x51D9 casilla_de_guardia
+C 0x51D9 la cuenta de guardias
+C 0x51DA la direccion de su X
+C 0x51DE la de lo que asoma
+C 0x51E4 y la de su casilla
+C 0x51EB la columna
+C 0x51EE un byte antes en cada sitio: la Y
+C 0x51F1 la fila
+C 0x51F4 la entrada siguiente
+L 0x51FB entre_8 Columna a (HL) y lo que asoma a (BC)
+C 0x51FD entre ocho
+C 0x5201 otra vez
+C 0x5205 y otra
+C 0x5209 los tres bits que salieron, a su sitio
+C 0x5213 la columna
+C 0x5216 y lo que asoma
+L 0x5218 entre_10 Fila a (HL) y lo que asoma a (BC)
+L 0x521E resta_10
+C 0x5222 la ultima sobraba
+L 0x5229 figuras_de_salida
+C 0x5229 andar a la derecha: desde la figura 2
+C 0x522B figura de andar a la derecha que toca
+C 0x5230 figura de andar a la derecha de cada guardia
+L 0x5233 salida_derecha
+C 0x5237 a la izquierda: desde la 5
+C 0x5239 figura de andar a la izquierda que toca
+C 0x523E figura de andar a la izquierda de cada guardia
+L 0x5241 salida_izquierda
+C 0x5245 cuerda a la derecha: desde la 8
+C 0x5247 figura de la cuerda a la derecha que toca
+C 0x524C figura de la cuerda a la derecha de cada guardia
+L 0x524F salida_cuerda_dcha
+C 0x5253 cuerda a la izquierda: desde la 11
+C 0x5255 figura de la cuerda a la izquierda que toca
+C 0x525A figura de la cuerda a la izquierda de cada guardia
+L 0x525D salida_cuerda_izq
+C 0x5261 trepar: desde la 14
+C 0x5263 figura de trepar que toca
+C 0x5268 figura de trepar de cada guardia
+L 0x526B salida_trepar
+C 0x526F el jugador, mirando a la derecha
+C 0x5271 figura del jugador
+C 0x5274 los guardias, a la izquierda
+C 0x5276 figura de cada guardia
+C 0x5279 figura de cada guardia
+C 0x527C figura de cada guardia
+C 0x527F figura de cada guardia
+C 0x5282 figura de cada guardia
+C 0x5286 1 si hay un guardia justo debajo
+C 0x5289 pasos que faltan para volver a agarrarse a una cuerda
+C 0x528C 1 si esta cayendo
+C 0x528F 1 si el guardia que toca lleva oro
+C 0x5292 1 si lleva oro, para cada guardia
+C 0x5295 1 si lleva oro, para cada guardia
+C 0x5298 1 si lleva oro, para cada guardia
+C 0x529B 1 si lleva oro, para cada guardia
+C 0x529E 1 si lleva oro, para cada guardia
+C 0x52A1 lo que falta para que reaparezca cada guardia
+C 0x52A4 lo que falta para que reaparezca cada guardia
+C 0x52A7 lo que falta para que reaparezca cada guardia
+C 0x52AA lo que falta para que reaparezca cada guardia
+C 0x52AD lo que falta para que reaparezca cada guardia
+C 0x52B2 lo que esta haciendo cada guardia
+L 0x52B5 sin_hacer_nada
+C 0x52B9 por donde va la excavacion
+C 0x52BC que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+C 0x52C2 los guardias que no hay, fuera de la vista
+C 0x52C4 Y y X de los guardias, en puntos
+C 0x52C7 Y y X de los guardias, en puntos
+C 0x52CA Y y X de los guardias, en puntos
+C 0x52CD Y y X de los guardias, en puntos
+L 0x52D1 esconde_sprites
+C 0x52D4 0xD0: el VDP no pinta de ahi en adelante
+L 0x52D8 esconde_uno
+C 0x52DF sprites de los guardias listos para la pantalla: Y y X
+C 0x52E2 sprites de los guardias listos para la pantalla: Y y X
+C 0x52E5 sprites de los guardias listos para la pantalla: Y y X
+C 0x52E8 sprites de los guardias listos para la pantalla: Y y X
+C 0x52EB sprites de los guardias listos para la pantalla: Y y X
+C 0x52EE sprite del jugador, listo para la pantalla: Y
+L 0x52F2 borra_mapa_en_pantalla
+C 0x52F6 las 20 filas de arriba
+L 0x52FD borra_dibujos
+L 0x5308 prepara_nivel
+C 0x5317 los sprites, listos
+C 0x5319 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x531D abre_en_espiral La pantalla aparece desde el centro
+C 0x5323 el centro
+C 0x5326 vueltas cada vez mas largas
+C 0x5328 cada casilla recupera su propio numero
+L 0x532C abre_vuelta
+L 0x532D abre_derecha
+C 0x532D una columna mas
+C 0x532E la ensena
+C 0x5331 la pausa
+L 0x5338 abre_abajo
+C 0x5338 una fila mas
+C 0x533C la ensena
+C 0x533F la pausa
+L 0x5347 abre_izquierda
+C 0x5347 una columna menos
+C 0x5348 la ensena
+C 0x534B la pausa
+L 0x5352 abre_arriba
+C 0x5352 una fila menos
+C 0x5358 la ensena
+C 0x535B la pausa
+C 0x5362 hasta 30
+L 0x536B cierra_en_espiral Y se va desde fuera
+C 0x5374 empieza fuera de la pantalla
+C 0x5377 vueltas cada vez mas cortas
+L 0x5379 cierra_vuelta
+L 0x537A cierra_abajo
+C 0x537A una fila mas
+C 0x537E la borra
+C 0x5381 la pausa
+L 0x5388 cierra_derecha
+C 0x5388 una columna mas
+C 0x5389 la borra
+C 0x538C la pausa
+L 0x5394 cierra_arriba
+C 0x5394 una fila menos
+C 0x539A la borra
+C 0x539D la pausa
+L 0x53A4 cierra_izquierda
+C 0x53A4 una columna menos
+C 0x53A6 la borra
+C 0x53A9 la pausa de siempre
+C 0x53AF la vuelta siguiente, mas corta
+L 0x53B4 casilla_aparece
+C 0x53BB por encima de la pantalla no pinta
+C 0x53BF ni en el marcador
+C 0x53C8 su numero es su sitio
+L 0x53D0 fin_aparece
+L 0x53D2 casilla_desaparece
+C 0x53D9 fuera por arriba
+C 0x53E3 o en el marcador
+C 0x53E6 el caracter 0
+L 0x53EE fin_desaparece
+L 0x53F0 pausa_espiral
+C 0x53F1 cuanto mas corta la vuelta, mas pausa: va a la misma velocidad
+L 0x53F5 pausa_1
+L 0x53F7 pausa_2
+L 0x53F9 pausa_3
+C 0x53F9 hasta que B da la vuelta
+C 0x53FC tres cuentas, una dentro de otra
+L 0x5404 columna_al_azar
+C 0x5404 la lista de columnas libres
+C 0x5407 el registro R hace de azar
+L 0x5409 resta_hasta_caber
+L 0x540F elegida
+C 0x540F columnas libres para reaparecer
+C 0x5415 fila en la que reaparece
+L 0x541A busca_columnas_libres
+C 0x541A columnas libres para reaparecer
+C 0x541D donde apuntar la siguiente columna libre
+C 0x5420 la fila 1, columna 2
+L 0x5428 fila_de_arriba
+L 0x542A columna_libre
+C 0x542F 28 columnas
+C 0x5436 los dos bordes de cada lado
+C 0x543B alguna en esta fila?
+C 0x543D si no, la fila de debajo
+L 0x5440 parece_libre
+L 0x5443 apunta_columna
+C 0x5443 donde apuntar la siguiente columna libre
+C 0x5448 donde apuntar la siguiente columna libre
+L 0x544C sigue_buscando
+L 0x544E escalera_escondida_ahi
+C 0x544E donde saldra una escalera no vale
+C 0x5457 las escaleras escondidas del nivel: fila y columna
+L 0x545A mira_lista
+L 0x545F siguiente_de_la_lista
+L 0x5465 mira_lista_columna
+L 0x546C pantalla_de_record
+C 0x5472 en los niveles propios no hay record
+C 0x5479 pantalla en negro
+C 0x547C LODE RUNNER y HI-SCORE
+C 0x5481 de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x5487 hay record nuevo?
+C 0x548D los dos numeros
+L 0x5494 nada_1 Un `ret` suelto: aqui iba algo que quitaron
+L 0x5495 nada_2 Otro
+L 0x5496 pinta_letrero_record
+C 0x5496 LODE RUNNER
+C 0x5499 hasta la columna 20
+C 0x549E columna donde acaba el texto
+C 0x54A4 a la pantalla
+C 0x54AB la raya de debajo
+C 0x54B1 columna donde acaba el texto
+C 0x54B7 a la pantalla
+C 0x54BB y HI-SCORE
+C 0x54C4 columna donde acaba el texto
+C 0x54CA a la pantalla
+C 0x54CE un punto suelto
+L 0x54D8 compara_record
+C 0x54D8 record: las tres altas
+C 0x54DC las tres cifras altas de los puntos
+C 0x54E0 las cifras altas
+C 0x54E3 mas altas: record
+C 0x54E5 record: las cuatro cifras bajas
+C 0x54E9 las cuatro cifras bajas de los puntos
+C 0x54ED las bajas
+L 0x54F2 record_nuevo
+C 0x54F2 las cuatro cifras bajas de los puntos
+C 0x54F5 record: las cuatro cifras bajas
+C 0x54F8 las tres cifras altas de los puntos
+C 0x54FB record: las tres altas
+L 0x54FF escribe_record
+C 0x54FF record: las tres altas
+C 0x5502 los puntos en letras: cifras altas
+C 0x5505 a letras
+C 0x5508 record: las cuatro cifras bajas
+C 0x550B los puntos en letras: cifras bajas
+C 0x550E a letras
+C 0x5511 el record, sin sus ceros de delante
+C 0x551B y los puntos vuelven a su sitio
+C 0x551E los puntos en letras: cifras altas
+C 0x5524 las cuatro cifras bajas de los puntos
+C 0x5527 los puntos en letras: cifras bajas
+L 0x552E borra_mitad_de_arriba
+L 0x5530 borra_fila
+L 0x5532 borra_casilla
+C 0x5532 nada
+C 0x5536 la columna siguiente
+C 0x553C la fila siguiente
+C 0x553D 16 filas
+L 0x5543 quita_sprites
+L 0x554C escribe_siete_cifras
+C 0x5554 tres cifras altas
+C 0x5559 salta los huecos que hay entre las dos partes
+L 0x555B cuatro_bajas
+C 0x555B una cifra
+C 0x5561 la siguiente
+C 0x5563 hasta la columna 18
+L 0x5569 gira_letrero Lo llama la interrupcion
+C 0x556C cuenta de seis cuadros del letrero
+C 0x5570 un dibujo cada seis cuadros
+L 0x5571 paso_del_letrero
+C 0x5571 el paso siguiente del letrero
+C 0x5574 cada paso es una rutina de once bytes
+L 0x5575 letrero_1
+C 0x5579 lo pinta
+L 0x5580 letrero_2
+C 0x5584 lo pinta
+L 0x558B letrero_3
+C 0x558F lo pinta
+L 0x5596 letrero_4
+C 0x559A lo pinta
+L 0x55A1 letrero_5
+C 0x55A5 lo pinta
+L 0x55AC letrero_6
+C 0x55B0 lo pinta
+L 0x55B7 letrero_7
+C 0x55BB lo pinta
+L 0x55C2 letrero_8
+C 0x55C6 lo pinta
+L 0x55CD letrero_9
+C 0x55D1 lo pinta
+L 0x55D8 letrero_10
+C 0x55DC lo pinta
+L 0x55E3 letrero_11
+C 0x55E7 lo pinta
+L 0x55EE letrero_12
+C 0x55F2 lo pinta
+L 0x55F9 letrero_sigue
+C 0x55FD se ha tocado algo?
+C 0x5604 entonces es la ultima vuelta
+C 0x5606 vueltas que le quedan al letrero
+C 0x5609 tambien toca el paso siguiente, pero la direccion buena se escribe encima en 0x5614
+C 0x560C el paso siguiente del letrero
+L 0x560F letrero_siguiente
+C 0x5610 once bytes mas alla
+C 0x5614 el paso siguiente del letrero
+C 0x5617 doce pasos
+C 0x561F el paso siguiente del letrero
+C 0x5626 vuelta entera: al primero
+C 0x5629 el paso siguiente del letrero
+C 0x562C vueltas que le quedan al letrero
+C 0x5630 vueltas que le quedan al letrero
+C 0x5633 quedan vueltas
+C 0x5634 1 mientras gira el letrero final
+C 0x5637 bit de un registro que nadie guarda: no hace nada
+C 0x5639 1 mientras gira el letrero final
+C 0x563E vueltas que le quedan al letrero
+L 0x5642 pinta_letrero
+C 0x5642 diez caracteres
+C 0x5644 desde la columna 11
+C 0x5647 columna donde acaba el texto
+C 0x564A fila 7
+C 0x565A columna donde acaba el texto
+C 0x565D y fila 8
+L 0x5665 toca_algo D = mando, E = teclado; 0x3F y 0xFF si nada
+C 0x5665 el puerto 1
+C 0x5674 las diez filas del teclado
+L 0x5676 toca_fila
+L 0x5682 toca_algo_fin
+L 0x5684 pantalla_y_espera Pinta la portada y espera cuatro segundos
+C 0x5684 adonde ir despues
+C 0x568B la primera Y de los sprites
+C 0x5696 sin sprites ni marcador
+C 0x5698 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x569B el dibujo
+C 0x569E cada casilla con su dibujo
+C 0x56A6 cuenta de cuadros
+L 0x56A9 espera_portada
+C 0x56AE nada en el mando
+C 0x56B3 ni en el teclado
+C 0x56B7 cuenta de cuadros
+C 0x56BA 230 cuadros
+C 0x56BF a lo que dijera quien llamo
+L 0x56C0 a_empezar
+L 0x56C4 juega_sola
+C 0x56C7 solo con niveles de fabrica
+C 0x56CD pantalla apagada
+C 0x56DC sin huecos
+L 0x56E2 juega_sola_huecos
+C 0x56E7 por donde va la demostracion
+C 0x56F3 un poco mas rapido de lo normal
+C 0x56F5 cuadros por paso: cuanto menos, mas rapido
+C 0x56F8 el mapa y los sprites
+C 0x5701 se abre en espiral
+C 0x5704 los sprites, por primera vez
+C 0x570B las vueltas de su propio bucle
+C 0x570E adonde volver despues de moverse
+C 0x5714 adonde volver despues de caer
+L 0x5717 bucle_demostracion
+C 0x571F si se toca algo, a jugar
+C 0x572B cae o se mueve
+L 0x572E demostracion_mueve
+C 0x5731 y la tecla que toca, del guion
+L 0x5734 demostracion_lo_demas
+C 0x5734 donde estan los guardias
+C 0x5737 y que hacen
+C 0x573A los huecos
+C 0x573D oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x5741 sin oro: las escaleras
+C 0x5744 ya salidas y arriba del todo: ganada
+C 0x5748 fila del jugador
+C 0x574E lo que asoma el jugador hacia abajo en su fila, de 0 a 9
+L 0x5756 demostracion_pinta
+C 0x5756 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x575B avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x575E demostracion_espera
+C 0x575E avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x5768 lee_guion
+C 0x5768 el guion de la demostracion
+C 0x576B por donde va la demostracion
+C 0x5772 la tecla
+C 0x5774 la fila en la que cambia
+C 0x5775 1 y 2 son cavar
+L 0x577F guion_cava
+C 0x577F que hay que cavar: bit 0 a la derecha, bit 1 a la izquierda
+L 0x5784 guion_mira_sitio
+C 0x5784 fila del jugador
+C 0x5787 ha llegado a esa fila?
+C 0x578C columna del jugador
+C 0x578F y a esa columna?
+L 0x5792 guion_siguiente
+C 0x5792 por donde va la demostracion
+C 0x5795 tres bytes por orden
+C 0x5798 por donde va la demostracion
+L 0x579B guion_pulsa
+C 0x579C y pasa por ser el mando
+L 0x585D creditos Los cinco autores, con los niveles que hizo cada uno
+C 0x585D pantalla apagada mientras se escribe
+C 0x586E de cuatro en cuatro filas
+C 0x5872 M. NIITANI
+C 0x587A W. ISHIMARU
+C 0x5882 S. MIYAKE
+C 0x588A K. OOTANI
+C 0x5892 R. TAKIMOTO
+C 0x589B unos segundos, o hasta que se toque algo
+L 0x589E espera_creditos
+C 0x589E nada en el mando?
+C 0x58A1 ni en el teclado?
+C 0x58A9 la cuenta de dos bytes
+C 0x58AF se acabo el tiempo
+L 0x591A creditos_viejos Seis instrucciones detras de los creditos que nadie llama
+C 0x591A con avisos del VDP
+C 0x591D espera un cuadro
+C 0x591F sin interrupciones
+C 0x5920 y sin avisos
+L 0x5924 segunda_mitad Pone la segunda mitad del cartucho en 0x8000
+C 0x5924 la pagina 1, donde esta el programa
+C 0x5926 en que ranura esta
+C 0x5929 y la misma para la pagina 2
+L 0x592F ranura_de_la_pagina A = ranura de la pagina E, con su ampliacion
+C 0x5931 las cuatro ranuras, dos bits cada una
+L 0x5938 corre_ranura
+C 0x5941 esta ampliada?
+C 0x5946 no: con esto basta
+C 0x594C el registro de la ampliacion
+L 0x594F corre_ampliacion
+L 0x5956 junta_ranura
+L 0x595A mueve_guardias En una vuelta los tres primeros y en la otra los dos ultimos
+C 0x595A que mitad de los guardias toca en esta vuelta
+C 0x595E toca la segunda mitad
+C 0x5960 la tabla de los tres primeros
+C 0x5966 que mitad de los guardias toca en esta vuelta
+L 0x596C mitad_de_dos
+C 0x596C la de los dos ultimos
+C 0x5971 que son el 3 y el 4
+C 0x5973 que mitad de los guardias toca en esta vuelta
+L 0x5978 mueve_guardia Copia sus datos a la zona de trabajo, lo mueve y los devuelve
+C 0x5978 que mitad de los guardias toca en esta vuelta
+C 0x597C numero del guardia que toca
+C 0x597F el color: a cero, no hay guardia
+C 0x5988 fila
+C 0x598D fila del guardia que toca
+C 0x5990 columna
+C 0x5995 columna del guardia que toca
+C 0x5998 lo que asoma hacia abajo
+C 0x599D lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x59A0 lo que asoma a la derecha
+C 0x59A5 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x59A8 figura
+C 0x59AD figura del guardia que toca
+C 0x59B0 tiempo en el hueco
+C 0x59B5 cuanto le queda al guardia metido en el hueco
+C 0x59B8 lleva oro
+C 0x59BD 1 si el guardia que toca lleva oro
+C 0x59C0 le cierran el paso
+C 0x59C5 1 si otro guardia le cierra el paso
+C 0x59C8 viene de trepar
+C 0x59CD 1 si viene de trepar
+C 0x59D0 Y
+C 0x59D5 Y del guardia que toca, en puntos
+C 0x59D8 X
+C 0x59DC X del guardia que toca, en puntos
+C 0x59E1 lo mueve
+C 0x59E6 y todo de vuelta, en orden contrario
+C 0x59EA X del guardia que toca, en puntos
+C 0x59F2 Y del guardia que toca, en puntos
+C 0x59FA 1 si viene de trepar
+C 0x5A02 1 si otro guardia le cierra el paso
+C 0x5A0A 1 si el guardia que toca lleva oro
+C 0x5A12 cuanto le queda al guardia metido en el hueco
+C 0x5A1A figura del guardia que toca
+C 0x5A22 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x5A2A lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5A32 columna del guardia que toca
+C 0x5A39 fila del guardia que toca
+L 0x5A3D otro_guardia_mas
+C 0x5A3D 22 bytes por guardia
+L 0x5ABF piensa_guardia
+C 0x5AC0 1 si esta pasando por encima de otro atrapado
+L 0x5AC6 quiza_coge_oro_al_trepar
+C 0x5AC6 lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5AC9 solo en el centro de la fila
+L 0x5ACE quiza_coge_oro_al_andar
+C 0x5ACE lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5AD1 bien puesto en su fila
+L 0x5AD4 quiza_coge_oro
+C 0x5AD4 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x5AD7 y en el centro de la columna
+C 0x5ADA 1 si el guardia que toca lleva oro
+C 0x5ADD ya lleva uno
+C 0x5ADF columna del guardia que toca
+C 0x5AE3 fila del guardia que toca
+C 0x5AEA lo que hay en ella
+C 0x5AEB hay oro
+C 0x5AEE el azar: 96 de cada 128 veces lo coge
+C 0x5AF5 1 si el guardia que toca lleva oro
+C 0x5AF9 la casilla queda vacia
+C 0x5B00 tambien en la pantalla
+L 0x5B07 guardia_por_turno
+C 0x5B07 lo que falta para que reaparezca cada guardia
+C 0x5B0A cuanto le falta para reaparecer
+C 0x5B15 justo ahora
+L 0x5B1B espera_a_que_haya_sitio Si otro guardia esta en esa casilla, no baja la cuenta
+C 0x5B1C numero del guardia que toca
+C 0x5B22 columna del guardia que toca
+C 0x5B26 las casillas de los guardias
+L 0x5B29 mira_otro_reaparecido
+C 0x5B2E fila en la que reaparece
+L 0x5B34 siguiente_reaparecido
+C 0x5B37 el doble de los guardias que hay
+L 0x5B42 mira_su_columna
+C 0x5B42 ese tambien esta reapareciendo?
+C 0x5B47 lo que falta para que reaparezca cada guardia
+L 0x5B59 ya_ha_vuelto
+C 0x5B5A cuanto le queda al guardia metido en el hueco
+C 0x5B65 la figura de caer
+L 0x5B69 reapareciendo
+C 0x5B69 la primera mitad del tiempo, una figura
+C 0x5B6D y la segunda, otra
+C 0x5B6F figura del guardia que toca
+L 0x5B74 recien_enterrado
+C 0x5B78 75 puntos por enterrarlo
+L 0x5B7F figura_enterrado
+C 0x5B80 figura del guardia que toca
+L 0x5B83 a_esperar
+L 0x5B86 un_turno_menos
+L 0x5B88 guardia_vivo
+C 0x5B89 columna del guardia que toca
+C 0x5B8D fila del guardia que toca
+C 0x5B91 que hay en su casilla
+C 0x5B94 lo que hay en ella
+C 0x5B96 ladrillo: el hueco se le ha cerrado encima
+C 0x5B9A 30 turnos
+C 0x5B9D reaparece arriba, en una columna libre
+C 0x5BA0 columna del guardia que toca
+C 0x5BA5 fila del guardia que toca
+C 0x5BA8 a puntos de pantalla
+C 0x5BB0 figura del guardia que toca
+C 0x5BB3 1 si el guardia que toca lleva oro
+C 0x5BB6 llevaba oro?
+C 0x5BB9 1 si el guardia que toca lleva oro
+C 0x5BBC cuenta como cogido
+C 0x5BC0 oro que queda; 0xFFFF cuando ya han salido las escaleras
+L 0x5BC4 le_cerraban_el_paso
+C 0x5BC4 1 si otro guardia le cierra el paso
+C 0x5BC8 no: que decida
+C 0x5BCB 1 si otro guardia le cierra el paso
+L 0x5BD1 a_medio_paso
+C 0x5BD6 quieto: decide
+C 0x5BD9 subiendo o bajando?
+C 0x5BDD centrado en la columna, puede cambiar de idea
+C 0x5BE9 si no, sigue como iba
+L 0x5BEC a_medio_paso_vertical
+C 0x5BEC lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5BEF centrado en la fila, puede cambiar de idea
+C 0x5BF8 si no, sigue como iba
+L 0x5BFB puede_decidir
+L 0x5BFC guardia_que_pisa
+C 0x5BFC fila del guardia que toca
+C 0x5C00 columna del guardia que toca
+C 0x5C04 la suya
+C 0x5C07 lo que hay en ella
+C 0x5C09 si viene de trepar, no cae
+C 0x5C10 esta dentro de un hueco
+L 0x5C15 mira_el_fondo
+C 0x5C15 fila del guardia que toca
+C 0x5C18 en la ultima fila no se cae
+C 0x5C1D lo que asoma hacia abajo en su fila, de 0 a 9
+L 0x5C2A mira_su_casilla_g
+C 0x5C2A lo que hay en ella
+C 0x5C2B un hueco
+L 0x5C2F casillas_que_no_sostienen
+C 0x5C2F lo que hay en ella
+C 0x5C30 ladrillo falso
+C 0x5C34 nada
+C 0x5C37 oro
+C 0x5C3B una cuerda lo sostiene solo si esta a su altura
+C 0x5C3F lo que asoma hacia abajo en su fila, de 0 a 9
+L 0x5C4A sostenido
+L 0x5C4D mira_debajo
+C 0x5C51 lo que hay en ella
+C 0x5C52 nada debajo
+C 0x5C55 ladrillo falso
+C 0x5C59 cuerda
+C 0x5C5D oro
+C 0x5C62 1 si viene de trepar
+C 0x5C6A un hueco: cae en el
+C 0x5C6E lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5C71 y si no, hasta que este centrado
+L 0x5C78 cae_en_el_hueco
+C 0x5C78 cuanto le queda al guardia metido en el hueco
+C 0x5C7B ya esta atrapado
+L 0x5C81 cae_si_hay_sitio
+C 0x5C81 la rutina de caer
+C 0x5C84 pero antes, mirar si hay otro guardia
+L 0x5C87 guardia_cae
+C 0x5C8F 1 si viene de trepar
+C 0x5C92 fila del guardia que toca
+C 0x5C95 en la ultima fila, no mas de la mitad
+C 0x5C99 lo que asoma hacia abajo en su fila, de 0 a 9
+L 0x5CA0 guardia_cae_un_paso
+C 0x5CA0 Y del guardia que toca, en puntos
+C 0x5CA3 dos puntos abajo
+C 0x5CA5 de paso puede coger oro
+L 0x5CA8 figura_de_caer_g
+C 0x5CA8 los brazos en alto
+C 0x5CAA figura del guardia que toca
+L 0x5CAE entra_en_el_hueco
+C 0x5CAE la rutina, para despues de mirar si hay otro
+L 0x5CB4 guardia_baja_al_hueco
+C 0x5CB4 1 si otro guardia le cierra el paso
+C 0x5CBA centrado en la columna
+L 0x5CBD baja_al_hueco_sigue
+L 0x5CC4 atrapado
+C 0x5CC4 1 si el guardia que toca lleva oro
+C 0x5CC7 llevaba oro?
+C 0x5CCB 1 si el guardia que toca lleva oro
+C 0x5CCE fila del guardia que toca
+C 0x5CD2 lo suelta en la casilla de encima
+C 0x5CD3 columna del guardia que toca
+C 0x5CD7 la de encima
+C 0x5CDA lo que hay en ella
+C 0x5CDB si ya habia uno, el suyo se pierde
+C 0x5CE0 oro que queda; 0xFFFF cuando ya han salido las escaleras
+C 0x5CE3 y cuenta como cogido
+C 0x5CE4 oro que queda; 0xFFFF cuando ya han salido las escaleras
+L 0x5CEA suelta_el_oro
+C 0x5CEA no mira que habia: si era una cuerda, desaparece
+C 0x5CEE el VDP, sin avisos
+C 0x5CF2 a la pantalla
+C 0x5CF7 y con avisos
+L 0x5CFA cuenta_atrapado
+C 0x5CFC tono del sonido de guardia atrapado
+C 0x5CFF sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x5D02 el sonido de guardia atrapado
+C 0x5D04 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x5D07 35 turnos dentro
+C 0x5D09 cuanto le queda al guardia metido en el hueco
+C 0x5D0C 75 puntos
+L 0x5D18 baja_dos_puntos
+C 0x5D18 fila del guardia que toca
+C 0x5D1B la ultima fila
+C 0x5D1F lo que asoma hacia abajo en su fila, de 0 a 9
+L 0x5D26 baja_un_paso_g
+C 0x5D26 Y del guardia que toca, en puntos
+C 0x5D29 dos puntos
+L 0x5D2E figura_de_caer_g2
+C 0x5D30 figura del guardia que toca
+L 0x5D34 en_un_hueco
+C 0x5D34 cuanto le queda al guardia metido en el hueco
+C 0x5D37 ya atrapado
+C 0x5D41 pasando por una cuerda, o quieto
+L 0x5D48 llega_al_fondo
+C 0x5D48 lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5D4B cuando llega al centro
+L 0x5D50 lo_cruza
+C 0x5D50 iba de lado: lo cruza por encima
+C 0x5D52 1 si esta pasando por encima de otro atrapado
+L 0x5D58 cuenta_en_el_hueco
+C 0x5D58 cuanto le queda al guardia metido en el hueco
+C 0x5D5B ultimo turno: sale
+C 0x5D60 los siete ultimos los pasa moviendose
+C 0x5D65 cuanto le queda al guardia metido en el hueco
+L 0x5D69 patalea
+C 0x5D6A cuanto le queda al guardia metido en el hueco
+C 0x5D6D las figuras de intentarlo
+C 0x5D75 figura del guardia que toca
+L 0x5D82 figura_del_guardia_b A = figura del guardia que se compara
+C 0x5D84 cinco menos lo que lleva la cuenta: su numero
+C 0x5D87 figura de cada guardia
+C 0x5D8D la lista de figuras
+L 0x5D92 sitio_del_guardia D, E = X e Y del guardia que toca
+C 0x5D92 numero del guardia que toca
+C 0x5D9A Y y X de los guardias, en puntos
+L 0x5DA2 paso_libre_izquierda Si hay otro guardia a menos de nueve puntos, no pasa
+C 0x5DA3 donde esta el
+C 0x5DA6 los cinco
+C 0x5DA8 Y y X de los guardias, en puntos
+L 0x5DAB libre_izq_otro
+C 0x5DAE a la misma altura?
+L 0x5DB8 libre_izq_siguiente
+L 0x5DBE libre_izq_cerca
+C 0x5DC2 es el mismo
+C 0x5DC4 a nueve puntos o mas
+L 0x5DC8 libre_izq_no_es
+L 0x5DCB libre_izq_vivo
+C 0x5DCE uno que reaparece no estorba
+C 0x5DD2 cerrado
+L 0x5DD4 paso_libre_derecha
+C 0x5DD5 donde esta el
+C 0x5DD8 los cinco
+C 0x5DDA Y y X de los guardias, en puntos
+L 0x5DDD libre_dcha_otro
+C 0x5DE0 a la misma altura?
+L 0x5DEA libre_dcha_siguiente
+L 0x5DF0 libre_dcha_cerca
+C 0x5DF3 es el mismo
+C 0x5DF5 a nueve puntos o mas
+L 0x5DF9 libre_dcha_no_es
+L 0x5DFC libre_dcha_vivo
+C 0x5DFF uno que reaparece no estorba
+C 0x5E03 cerrado
+L 0x5E05 paso_libre_arriba
+C 0x5E06 donde esta el
+C 0x5E09 los cinco
+C 0x5E0B Y y X de los guardias, en puntos
+L 0x5E0E libre_arriba_otro
+C 0x5E11 en la misma columna?
+L 0x5E1B libre_arriba_siguiente
+L 0x5E21 libre_arriba_cerca
+C 0x5E26 es el mismo
+C 0x5E28 a diez puntos o mas
+L 0x5E2C libre_arriba_no_es
+L 0x5E2F libre_arriba_vivo
+C 0x5E32 uno que reaparece no estorba
+L 0x5E36 cerrado_el_paso
+L 0x5E38 baja_si_puede Mira si hay otro debajo y, si no, salta a la rutina de BC
+C 0x5E3A donde esta el
+C 0x5E3D los cinco
+C 0x5E3F Y y X de los guardias, en puntos
+L 0x5E42 baja_otro
+C 0x5E45 en la misma columna?
+L 0x5E4F baja_siguiente
+C 0x5E54 la direccion que vino en BC
+C 0x5E55 a ella
+L 0x5E56 baja_cerca
+C 0x5E59 es el mismo
+C 0x5E5B a once puntos o mas
+L 0x5E5F baja_no_es
+L 0x5E62 baja_ocupado
+C 0x5E65 uno que reaparece no estorba
+C 0x5E6A que se queria hacer?
+C 0x5E70 bajar a un hueco: mejor decidir otra cosa
+C 0x5E78 caer: igual, como si ya hubiera llegado
+C 0x5E80 bajar por una escalera
+L 0x5E82 se_queda_esperando
+C 0x5E85 1 si otro guardia le cierra el paso
+L 0x5E89 baja_por_escalera_ocupada
+C 0x5E89 columna del guardia que toca
+C 0x5E8D fila del guardia que toca
+C 0x5E94 lo que hay en ella
+C 0x5E95 si esta en una escalera, sube
+L 0x5EA2 de_pie_encima
+C 0x5EA2 el otro le hace de suelo
+C 0x5EA4 lo que asoma hacia abajo en su fila, de 0 a 9
+L 0x5EA7 decide_y_sale
+L 0x5EA8 decide
+C 0x5EA8 1 si esta pasando por encima de otro atrapado
+C 0x5EAC cruzando un hueco, sigue como iba
+C 0x5EAF 1 si esta pasando por encima de otro atrapado
+L 0x5EB8 decide_de_nuevo
+C 0x5EB8 columna del guardia que toca
+C 0x5EBC fila del guardia que toca
+C 0x5EC0 hacia donde le conviene ir
+L 0x5EC3 hazlo
+C 0x5EC5 1 si esta pasando por encima de otro atrapado
+C 0x5ECC cambia de idea?
+C 0x5ECE al cambiar puede soltar el oro
+C 0x5ED2 una rutina por cada cosa que puede hacer
+C 0x5EDF a ella
+L 0x5EEC lo_que_hacia HL = donde se guarda lo que hace este guardia
+C 0x5EED lo que esta haciendo cada guardia
+C 0x5EF0 numero del guardia que toca
+L 0x5EF9 quiza_suelta_oro
+C 0x5EFB 1 si el guardia que toca lleva oro
+C 0x5EFE no lleva
+C 0x5F01 el azar
+C 0x5F03 110 de cada 128 veces, lo suelta
+C 0x5F07 columna del guardia que toca
+C 0x5F0B fila del guardia que toca
+C 0x5F0F la suya
+C 0x5F12 lo que hay en ella
+C 0x5F13 si la casilla esta vacia
+C 0x5F1D lo que hay en ella
+C 0x5F1F y hay algo debajo
+C 0x5F23 1 si el guardia que toca lleva oro
+C 0x5F26 el oro, al suelo
+C 0x5F2A el VDP, sin avisos
+C 0x5F33 y con avisos
+L 0x5F36 no_lo_suelta
+L 0x5F39 guardia_quieto
+C 0x5F3A 1 si viene de trepar
+C 0x5F3D cuanto le queda al guardia metido en el hueco
+L 0x5F40 fin_guardia
+L 0x5F41 guardia_izquierda
+C 0x5F42 cuanto le queda al guardia metido en el hueco
+C 0x5F45 1 si viene de trepar
+C 0x5F48 columna del guardia que toca
+C 0x5F4D fila del guardia que toca
+C 0x5F51 la casilla de la izquierda
+C 0x5F54 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x5F57 en el centro de la columna mira si puede pasar
+L 0x5F5F izquierda_hay_paso
+C 0x5F5F columna del guardia que toca
+C 0x5F62 el borde del mapa
+C 0x5F66 lo que hay en ella
+C 0x5F67 ladrillo falso: para ellos es pared
+C 0x5F6B ladrillo
+C 0x5F6F piedra
+L 0x5F73 izquierda_libre
+C 0x5F73 otro guardia en medio?
+C 0x5F76 1 si otro guardia le cierra el paso
+C 0x5F7C se centra en la fila
+C 0x5F7F lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x5F82 y tiene que estar bien puesto en ella
+L 0x5F8A izquierda_dos_puntos
+C 0x5F8B X del guardia que toca, en puntos
+C 0x5F8E dos puntos
+C 0x5F90 de paso puede coger oro
+C 0x5F96 por una cuerda
+C 0x5F9A figura de andar a la izquierda de cada guardia
+C 0x5F9D numero del guardia que toca
+C 0x5FA5 la figura siguiente
+C 0x5FA8 tras la tercera, la primera
+L 0x5FAE izquierda_pon_figura
+C 0x5FAF figura del guardia que toca
+L 0x5FB4 izquierda_por_cuerda
+C 0x5FB4 figura de la cuerda a la izquierda de cada guardia
+C 0x5FB7 numero del guardia que toca
+C 0x5FBF la figura siguiente
+C 0x5FC2 tras la tercera, la primera
+L 0x5FC8 izquierda_pon_cuerda
+C 0x5FC9 figura del guardia que toca
+L 0x5FCC fin_guardia_izquierda
+L 0x5FCF guardia_derecha
+C 0x5FD0 cuanto le queda al guardia metido en el hueco
+C 0x5FD3 1 si viene de trepar
+C 0x5FD6 columna del guardia que toca
+C 0x5FDB fila del guardia que toca
+C 0x5FDF la casilla de la derecha
+C 0x5FE2 lo que asoma a la derecha en su columna, de 0 a 7
+C 0x5FE5 en el centro de la columna mira si puede pasar
+L 0x5FED derecha_hay_paso
+C 0x5FED columna del guardia que toca
+C 0x5FF0 el borde del mapa
+C 0x5FF4 lo que hay en ella
+C 0x5FF5 ladrillo falso
+C 0x5FF9 ladrillo
+C 0x5FFD piedra
+L 0x6001 derecha_libre
+C 0x6001 otro guardia en medio?
+C 0x6004 1 si otro guardia le cierra el paso
+C 0x600A se centra en la fila
+C 0x600D lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x6010 y tiene que estar bien puesto en ella
+L 0x6018 derecha_dos_puntos
+C 0x6019 X del guardia que toca, en puntos
+C 0x601C dos puntos
+C 0x601E de paso puede coger oro
+C 0x6024 por una cuerda
+C 0x6028 figura de andar a la derecha de cada guardia
+C 0x602B numero del guardia que toca
+C 0x6033 la figura siguiente
+C 0x6036 tras la tercera, la primera
+L 0x603C derecha_pon_figura
+C 0x603D figura del guardia que toca
+L 0x6042 derecha_por_cuerda
+C 0x6042 figura de la cuerda a la derecha de cada guardia
+C 0x6045 numero del guardia que toca
+C 0x604D la figura siguiente
+C 0x6050 tras la tercera, la primera
+L 0x6056 derecha_pon_cuerda
+C 0x6057 figura del guardia que toca
+L 0x605A fin_guardia_derecha
+L 0x605D guardia_sube
+C 0x605E cuanto le queda al guardia metido en el hueco
+C 0x6061 1 si viene de trepar
+L 0x6064 guardia_sale_del_hueco Tambien sube, pero desde dentro
+C 0x6064 lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x6067 centrado en la fila mira si puede
+L 0x606F sube_hay_paso
+C 0x606F fila del guardia que toca
+C 0x6072 la fila de arriba
+C 0x6078 columna del guardia que toca
+C 0x607C la casilla de encima
+C 0x607F lo que hay en ella
+C 0x6080 ladrillo
+C 0x6084 piedra
+L 0x6088 sube_libre
+C 0x6088 otro guardia encima?
+C 0x608B 1 si otro guardia le cierra el paso
+C 0x6091 mientras trepa no cae
+C 0x6093 1 si viene de trepar
+C 0x6096 Y del guardia que toca, en puntos
+C 0x6099 dos puntos arriba
+C 0x609E de paso puede coger oro
+C 0x60A2 cuanto le queda al guardia metido en el hueco
+L 0x60A5 figura_de_trepar_g
+C 0x60A5 figura de trepar de cada guardia
+C 0x60A8 numero del guardia que toca
+C 0x60B0 la figura siguiente
+C 0x60B3 tras la tercera, la primera
+L 0x60B9 sube_pon_figura
+C 0x60BA figura del guardia que toca
+L 0x60BD fin_guardia_sube
+L 0x60C0 guardia_baja
+C 0x60C1 cuanto le queda al guardia metido en el hueco
+C 0x60C4 1 si viene de trepar
+C 0x60C7 fila del guardia que toca
+C 0x60CC columna del guardia que toca
+C 0x60D0 la casilla de debajo
+C 0x60D3 lo que asoma hacia abajo en su fila, de 0 a 9
+C 0x60D6 centrado en la fila mira si puede
+L 0x60DE baja_hay_paso
+C 0x60DE fila del guardia que toca
+C 0x60E1 la ultima fila
+C 0x60E5 lo que hay en ella
+C 0x60E6 ladrillo
+C 0x60EA piedra
+L 0x60EE baja_libre
+C 0x60EE la rutina, para despues de mirar si hay otro
+L 0x60F4 guardia_baja_un_paso
+C 0x60F4 Y del guardia que toca, en puntos
+C 0x60F7 dos puntos abajo
+C 0x60FF DE trae la casilla de debajo, que dejo en la pila 0x5E38
+C 0x610B trepando
+L 0x610E baja_en_el_aire
+C 0x6110 figura del guardia que toca
+L 0x6113 fin_guardia_baja
+L 0x6116 hacia_donde A = 0 quieto, 1 izquierda, 2 derecha, 3 sube, 4 baja, 5 sale del hueco
+C 0x6117 columna del guardia, para sus cuentas
+C 0x611B fila del guardia, para sus cuentas
+C 0x6121 lo que hay en ella
+C 0x6122 esta en un hueco?
+C 0x6126 cuanto le queda al guardia metido en el hueco
+C 0x6129 y le toca salir
+C 0x612F cuanto le queda al guardia metido en el hueco
+C 0x6132 sale
+L 0x6135 misma_fila
+C 0x6135 fila del jugador
+C 0x6139 fila del guardia, para sus cuentas
+C 0x613D en otra fila: hay que buscar escalera
+C 0x6140 columna del guardia, para sus cuentas
+C 0x6143 columna que se esta mirando
+C 0x6146 en la misma: a que lado esta el jugador?
+L 0x614C camino_a_la_derecha Mira si puede llegar andando
+C 0x614C columna que se esta mirando
+C 0x6150 fila del guardia, para sus cuentas
+C 0x6154 columna que se esta mirando
+C 0x6158 casilla a casilla
+C 0x615B lo que hay en ella
+C 0x615C una escalera sostiene
+C 0x6160 y una cuerda
+C 0x6164 fila del guardia, para sus cuentas
+C 0x6167 la ultima fila, tambien
+C 0x616D columna que se esta mirando
+C 0x6171 y si no, lo que haya debajo
+C 0x6174 lo que hay en ella
+C 0x6175 el vacio corta el camino
+C 0x6178 y el ladrillo falso: los guardias saben cual es
+L 0x617C derecha_sigue
+C 0x617C columna del jugador
+C 0x6180 columna que se esta mirando
+C 0x6183 ha llegado a el
+C 0x6186 a la derecha
+L 0x6189 camino_a_la_izquierda
+C 0x6189 columna que se esta mirando
+C 0x618D fila del guardia, para sus cuentas
+C 0x6190 la ultima fila sostiene
+C 0x6195 columna que se esta mirando
+C 0x6199 lo que hay ahi
+C 0x619C lo que hay en ella
+C 0x619D una escalera
+C 0x61A1 una cuerda
+C 0x61A6 columna que se esta mirando
+C 0x61AA lo que haya debajo
+C 0x61AD lo que hay en ella
+C 0x61AE el vacio corta el camino
+C 0x61B1 y el ladrillo falso
+L 0x61B5 izquierda_sigue
+C 0x61B5 columna del jugador
+C 0x61B9 columna que se esta mirando
+C 0x61BC ha llegado a el
+C 0x61BF a la izquierda
+L 0x61C2 busca_escalera
+C 0x61C2 de momento, quieto
+C 0x61C3 el camino de esa nota
+C 0x61C6 la peor nota posible
+C 0x61C8 la mejor nota encontrada: cuanto menos, mejor
+C 0x61CB columna del guardia, para sus cuentas
+C 0x61CF fila del guardia, para sus cuentas
+C 0x61D3 hasta donde puede andar a cada lado
+C 0x61D6 bajar o subir por donde esta
+C 0x61D9 lo que haya hacia la izquierda
+C 0x61DC y hacia la derecha
+C 0x61DF lo mejor de todo
+L 0x61E3 limites_del_piso
+C 0x61E4 hasta donde puede ir a la izquierda
+C 0x61E7 hasta donde puede ir a la derecha
+L 0x61EB limite_izquierdo
+C 0x61EB hasta donde puede ir a la izquierda
+C 0x61EE el borde del mapa
+C 0x61F5 lo que hay ahi
+C 0x61F8 lo que hay en ella
+C 0x61F9 ladrillo
+C 0x61FD piedra
+C 0x6201 una escalera: sigue
+C 0x6205 una cuerda: sigue
+C 0x620A la ultima fila: sigue
+C 0x6212 lo que hay en ella
+C 0x6213 un hueco abierto lo cruzan
+C 0x6217 suelo: sigue
+C 0x621B piedra
+C 0x621F escalera
+L 0x6223 izquierda_una_mas
+C 0x6223 hasta donde puede ir a la izquierda
+C 0x6227 hasta donde puede ir a la izquierda
+L 0x622F ultimo_de_la_izquierda
+C 0x622F hasta donde puede ir a la izquierda
+C 0x6232 cuenta la casilla por la que se caeria
+L 0x6233 limite_derecho
+C 0x6233 hasta donde puede ir a la derecha
+C 0x6236 el borde del mapa
+C 0x623B hasta donde puede ir a la derecha
+C 0x6240 lo que hay ahi
+C 0x6243 lo que hay en ella
+C 0x6244 ladrillo
+C 0x6248 piedra
+C 0x624C una escalera: sigue
+C 0x6250 una cuerda: sigue
+C 0x6255 la ultima fila: sigue
+C 0x625D lo que hay en ella
+C 0x625E un hueco abierto lo cruzan
+C 0x6262 suelo: sigue
+C 0x6266 piedra
+C 0x626A escalera
+L 0x626E derecha_una_mas
+C 0x626E hasta donde puede ir a la derecha
+L 0x6275 ultimo_de_la_derecha
+C 0x6275 hasta donde puede ir a la derecha
+L 0x6279 fin_limites
+L 0x627A nota Lo bueno que es acabar en la fila A y la columna B
+C 0x627B fila del jugador
+C 0x627E la misma fila que el jugador
+C 0x6281 entonces cuenta la distancia de lado
+L 0x628C nota_por_la_izquierda
+C 0x628C columna del guardia que toca
+L 0x6292 nota_otra_fila
+C 0x6294 por debajo de el: 200 mas lo que falta
+L 0x629B nota_por_encima
+C 0x629D por encima: 100. Prefieren caer que trepar
+L 0x62A0 prueba_a_la_derecha De la punta hacia el
+C 0x62A0 hasta donde puede ir a la derecha
+C 0x62A3 columna del guardia, para sus cuentas
+C 0x62A6 ha llegado a donde esta
+C 0x62A8 fila del guardia, para sus cuentas
+C 0x62B1 hasta donde puede ir a la derecha
+C 0x62B5 lo que hay debajo de esa casilla
+C 0x62B8 lo que hay en ella
+C 0x62B9 hueco, ladrillo o piedra: por ahi no se baja
+C 0x62BD ladrillo
+C 0x62C1 piedra
+C 0x62C5 hasta donde puede ir a la derecha
+C 0x62C9 fila del guardia, para sus cuentas
+C 0x62CD hasta donde se bajaria
+C 0x62D0 hasta donde puede ir a la derecha
+C 0x62D4 que nota tiene
+C 0x62D7 la mejor nota encontrada: cuanto menos, mejor
+C 0x62DA mejor que lo que habia?
+C 0x62DD la mejor nota encontrada: cuanto menos, mejor
+C 0x62E0 a la derecha
+C 0x62E2 el camino de esa nota
+L 0x62E5 prueba_a_la_derecha_subir
+C 0x62E5 fila del guardia, para sus cuentas
+C 0x62EC hasta donde puede ir a la derecha
+C 0x62F3 lo que hay en ella
+C 0x62F4 hay escalera?
+C 0x62F8 fila del guardia, para sus cuentas
+C 0x62FC hasta donde puede ir a la derecha
+C 0x6300 hasta donde se subiria
+C 0x6303 hasta donde puede ir a la derecha
+C 0x6307 que nota tiene
+C 0x630A la mejor nota encontrada: cuanto menos, mejor
+C 0x630D mejor?
+C 0x6310 la mejor nota encontrada: cuanto menos, mejor
+C 0x6313 a la derecha
+C 0x6315 el camino de esa nota
+L 0x6318 derecha_otra_columna
+C 0x6318 hasta donde puede ir a la derecha
+L 0x631F prueba_a_la_izquierda De la punta hacia el
+C 0x631F hasta donde puede ir a la izquierda
+C 0x6322 columna del guardia, para sus cuentas
+C 0x6325 ha llegado a donde esta
+C 0x6327 fila del guardia, para sus cuentas
+C 0x6330 hasta donde puede ir a la izquierda
+C 0x6334 lo que hay debajo
+C 0x6337 lo que hay en ella
+C 0x6338 hueco, ladrillo o piedra: por ahi no se baja
+C 0x633C ladrillo
+C 0x6340 piedra
+C 0x6344 hasta donde puede ir a la izquierda
+C 0x6348 fila del guardia, para sus cuentas
+C 0x634C hasta donde se bajaria
+C 0x634F hasta donde puede ir a la izquierda
+C 0x6353 que nota tiene
+C 0x6356 la mejor nota encontrada: cuanto menos, mejor
+C 0x6359 mejor?
+C 0x635C la mejor nota encontrada: cuanto menos, mejor
+C 0x635F a la izquierda
+C 0x6361 el camino de esa nota
+L 0x6364 prueba_a_la_izquierda_subir
+C 0x6364 fila del guardia, para sus cuentas
+C 0x636B hasta donde puede ir a la izquierda
+C 0x6372 lo que hay en ella
+C 0x6373 hay escalera?
+C 0x6377 fila del guardia, para sus cuentas
+C 0x637B hasta donde puede ir a la izquierda
+C 0x637F hasta donde se subiria
+C 0x6382 hasta donde puede ir a la izquierda
+C 0x6386 que nota tiene
+C 0x6389 la mejor nota encontrada: cuanto menos, mejor
+C 0x638C mejor?
+C 0x638F la mejor nota encontrada: cuanto menos, mejor
+C 0x6392 a la izquierda
+C 0x6394 el camino de esa nota
+L 0x6397 izquierda_otra_columna
+C 0x6397 hasta donde puede ir a la izquierda
+L 0x639E prueba_aqui_mismo
+C 0x639E fila del guardia, para sus cuentas
+C 0x63A1 en la ultima fila no se baja
+C 0x63A8 columna del guardia, para sus cuentas
+C 0x63AC lo que hay debajo
+C 0x63AF lo que hay en ella
+C 0x63B0 hueco, ladrillo o piedra
+C 0x63B4 ladrillo
+C 0x63B8 piedra
+C 0x63BC columna del guardia, para sus cuentas
+C 0x63C0 fila del guardia, para sus cuentas
+C 0x63C4 hasta donde se bajaria
+C 0x63C7 columna del guardia, para sus cuentas
+C 0x63CB que nota tiene
+C 0x63CE la mejor nota encontrada: cuanto menos, mejor
+C 0x63D1 mejor?
+C 0x63D4 la mejor nota encontrada: cuanto menos, mejor
+C 0x63D7 baja
+C 0x63D9 el camino de esa nota
+L 0x63DC prueba_subir_aqui
+C 0x63DC fila del guardia, para sus cuentas
+C 0x63E2 columna del guardia, para sus cuentas
+C 0x63E9 lo que hay en ella
+C 0x63EA hay escalera?
+C 0x63ED columna del guardia, para sus cuentas
+C 0x63F1 fila del guardia, para sus cuentas
+C 0x63F5 hasta donde se subiria
+C 0x63F8 columna del guardia, para sus cuentas
+C 0x63FC que nota tiene
+C 0x63FF la mejor nota encontrada: cuanto menos, mejor
+C 0x6402 mejor?
+C 0x6404 la mejor nota encontrada: cuanto menos, mejor
+C 0x6407 sube
+C 0x6409 el camino de esa nota
+L 0x640D hasta_donde_sube A = la fila en la que se bajaria de la escalera
+L 0x640F sube_una_fila
+C 0x6411 esa casilla
+C 0x6414 lo que hay en ella
+C 0x6415 se acaba la escalera
+C 0x641A la primera columna
+C 0x641F suelo a la izquierda?
+C 0x6420 hueco abierto
+C 0x6424 ladrillo
+C 0x6428 piedra
+C 0x642C escalera
+C 0x6433 nada
+C 0x6436 lo que hay en ella
+C 0x6437 o una cuerda
+L 0x643B sube_puede_bajarse_izq
+C 0x643C fila del jugador
+C 0x643F si ya esta a la altura del jugador, aqui se queda
+L 0x6443 sube_mira_derecha
+C 0x6444 la ultima columna
+C 0x644B lo que hay a la derecha
+C 0x644E lo que hay en ella
+C 0x644F suelo
+C 0x6453 ladrillo
+C 0x6457 piedra
+C 0x645B escalera
+C 0x6462 nada
+C 0x6465 lo que hay en ella
+C 0x6466 o una cuerda
+L 0x646A sube_puede_bajarse_dcha
+C 0x646B fila del jugador
+C 0x646E a la altura del jugador, aqui se queda
+L 0x6472 sube_sigue
+L 0x647B fin_sube
+L 0x647D hasta_donde_baja A = la fila en la que pararia
+L 0x647F baja_una_fila
+C 0x6482 la de debajo
+C 0x6485 lo que hay en ella
+C 0x6486 un hueco, ladrillo o piedra lo paran
+C 0x648A ladrillo
+C 0x648E piedra
+C 0x6495 nada
+C 0x6498 lo que hay en ella
+C 0x6499 si no hay escalera ni cuerda, cae de largo
+C 0x649E la primera columna
+C 0x64A4 lo que hay en ella
+C 0x64A5 una cuerda a la izquierda
+C 0x64AD lo que hay en ella
+C 0x64AE o suelo por el que salir
+C 0x64B2 ladrillo
+C 0x64B6 piedra
+C 0x64BA escalera
+L 0x64BE baja_puede_salir_izq
+C 0x64BE fila del jugador
+C 0x64C1 si ha llegado a la altura del jugador, aqui se queda
+L 0x64C6 baja_mira_derecha
+C 0x64C7 la ultima columna
+C 0x64CF la de al lado
+C 0x64D2 lo que hay en ella
+C 0x64D3 una cuerda a la derecha
+C 0x64DB lo que hay en ella
+C 0x64DC o suelo por el que salir
+C 0x64E0 hueco abierto
+C 0x64E4 ladrillo
+C 0x64E8 piedra
+L 0x64EC baja_puede_salir_dcha
+C 0x64EC fila del jugador
+C 0x64EF si ha llegado a la altura del jugador, aqui se queda
+L 0x64F4 baja_sigue
+C 0x64F6 la ultima fila
+L 0x64FD baja_hasta_el_fondo
+L 0x6500 fin_baja
+L 0x6502 mandatos ESC en plena partida: para y ensena los mandatos
+L 0x6503 suelta_esc
+C 0x650C sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x650F los sonidos, para reanudarlos
+C 0x6512 y se callan
+C 0x6515 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x651A avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x651D otra rutina de interrupcion mientras tanto
+C 0x6523 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x6528 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x652B pinta_mandatos
+C 0x652D cuenta de seis cuadros del letrero
+C 0x6530 los hombres, en la columna 5
+C 0x6532 columna donde se escriben los hombres
+C 0x6535 fila 18
+C 0x6537 fila donde se escriben los hombres
+C 0x653A los rotulos: mandatos, hombres y cursor
+C 0x653C que rotulos tiene que pintar la interrupcion
+C 0x6541 que mas tiene que pintar la interrupcion
+C 0x6544 y todo eso lo pinta la interrupcion
+C 0x6548 hombres que quedan
+C 0x654B los hombres en letras
+C 0x654E a letras
+L 0x6551 espera_mandato
+C 0x6551 una fila del teclado
+C 0x6554 la tabla de ocho teclas
+C 0x655C y a la rutina de la que sea
+L 0x655F pantalla_de_niveles C: para elegir nivel, mirarlos o editar
+C 0x6564 que mas tiene que pintar la interrupcion
+C 0x656A los rotulos de esta pantalla
+C 0x656C que rotulos tiene que pintar la interrupcion
+C 0x656F el nivel, en la columna 27
+C 0x6571 columna donde se escribe el nivel
+C 0x6576 fila donde se escribe el nivel
+C 0x657B de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x657E el mapa de ese nivel
+L 0x6581 pinta_el_nivel
+C 0x6581 nivel
+C 0x6584 el nivel en letras
+C 0x6587 a letras
+L 0x658A espera_mandato_nivel
+C 0x658D la tabla de siete
+L 0x6598 elige_nivel R: pide un numero de nivel
+C 0x659D que mas tiene que pintar la interrupcion
+C 0x65A0 tres filas en blanco
+C 0x65A3 PLAY LEVEL?
+C 0x65A5 que rotulos tiene que pintar la interrupcion
+C 0x65AA lo que hay debajo del cursor
+C 0x65AD donde se teclea
+C 0x65AF columna donde se escribe el nivel
+C 0x65B2 columna del cursor
+C 0x65B7 fila donde se escribe el nivel
+C 0x65BA fila del cursor
+C 0x65BF lee el numero
+C 0x65C2 nivel
+C 0x65C5 ultimo nivel que cabe: 55 u 85
+C 0x65CD pasado el ultimo: otra vez
+L 0x65D7 editor E: el editor de niveles
+C 0x65DF que mas tiene que pintar la interrupcion
+L 0x65E2 editor_cursor
+C 0x65E2 el cursor, arriba a la izquierda
+C 0x65E4 columna del cursor
+C 0x65E9 fila del cursor
+C 0x65EC un nivel de fabrica no se puede cambiar
+C 0x65F5 nivel
+C 0x65F8 del 51 en adelante si
+L 0x65FD editor_viene_de_cinta
+C 0x65FD que mas tiene que pintar la interrupcion
+C 0x6605 que mas tiene que pintar la interrupcion
+L 0x660D editor_en_blanco
+C 0x660D para uno de fabrica empieza con el mapa vacio
+L 0x6613 editor_pinta
+C 0x6615 de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x661A que mas tiene que pintar la interrupcion
+C 0x661F que rotulos tiene que pintar la interrupcion
+C 0x6624 columna donde se escribe el nivel
+C 0x6629 fila donde se escribe el nivel
+C 0x662C nivel
+C 0x662F el numero de nivel
+C 0x6632 a letras
+C 0x6635 la primera casilla que se puede tocar
+C 0x6638 lo que hay en ella
+C 0x6639 lo que hay debajo del cursor
+C 0x663D fila del cursor
+C 0x6640 para que la tecla no se repita en el acto
+C 0x6645 columna del cursor
+C 0x6648 anulada: vuelve sin hacer nada
+C 0x664B el mapa entero
+L 0x6651 editor_tecla
+C 0x6654 que no repita demasiado deprisa
+C 0x6657 una tecla del editor
+C 0x665B columna del cursor
+C 0x665F fila del cursor
+C 0x6663 la casilla del cursor
+C 0x6667 0x1C: cursor a la derecha
+C 0x666D 0x1D: a la izquierda
+C 0x6673 0x1E: arriba
+C 0x6679 0x1F: abajo
+C 0x667F del 0 al 9: poner esa pieza
+L 0x6683 editor_cifra
+C 0x668A M: guardar en memoria
+C 0x6690 T: guardar en cinta
+C 0x6696 S: guardar
+C 0x669C L: cargar
+C 0x66A2 C: borrar
+C 0x66A8 R: salir
+L 0x66B1 editor_memoria
+L 0x66B3 editor_guarda_modo
+C 0x66B3 0 cinta, 0xFF memoria
+C 0x66B6 que mas tiene que pintar la interrupcion
+C 0x66B9 hay que repintar los rotulos
+L 0x66BE editor_cinta
+L 0x66C2 editor_sale
+C 0x66C4 el cursor, a punto de apagarse
+L 0x66CB editor_derecha
+C 0x66CB columna del cursor
+C 0x66CE la columna 29 es la ultima
+C 0x66D5 para que quede la pieza y no el cursor
+C 0x66D7 parpadeo del cursor
+C 0x66DD columna del cursor
+C 0x66E2 lo que hay debajo del cursor
+L 0x66E5 fin_editor_derecha
+L 0x66E8 editor_izquierda
+C 0x66E8 columna del cursor
+C 0x66EB la 2 es la primera
+C 0x66F2 para que quede la pieza y no el cursor
+C 0x66F4 parpadeo del cursor
+C 0x66FA columna del cursor
+C 0x66FF lo que hay debajo del cursor
+L 0x6702 fin_editor_izquierda
+L 0x6705 editor_arriba
+C 0x6705 fila del cursor
+C 0x670F para que quede la pieza y no el cursor
+C 0x6711 parpadeo del cursor
+C 0x6717 fila del cursor
+C 0x671A una fila menos
+C 0x6721 lo que hay debajo del cursor
+L 0x6724 fin_editor_arriba
+L 0x6727 editor_abajo
+C 0x6727 fila del cursor
+C 0x672A la fila 15 es la ultima
+C 0x6731 para que quede la pieza y no el cursor
+C 0x6733 parpadeo del cursor
+C 0x6739 fila del cursor
+C 0x673C una fila mas
+C 0x6741 lo que hay debajo del cursor
+L 0x6744 fin_editor_abajo
+L 0x6747 editor_pone_pieza
+C 0x6747 el 9 es el jugador
+C 0x674D y el 8, un guardia
+L 0x6756 editor_un_jugador
+C 0x675A solo puede haber uno
+L 0x6767 editor_cinco_guardias
+C 0x676B cuantos hay ya
+C 0x676E cinco como mucho
+L 0x6776 editor_pon
+C 0x6778 de letra a numero
+C 0x6779 lo que hay debajo del cursor
+C 0x677D hasta que se suelte
+L 0x6783 editor_no_cabe
+L 0x6788 editor_guardar S
+C 0x678A de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x678F que mas tiene que pintar la interrupcion
+C 0x6792 quita el cursor
+C 0x6797 lo que hay debajo del cursor
+C 0x679A la columna donde se teclea
+C 0x679C columna del cursor
+C 0x67A1 fila del cursor
+C 0x67A6 en que nivel
+C 0x67AC los de fabrica, no
+C 0x67B5 nivel
+C 0x67B8 aviso: es un nivel de los buenos
+L 0x67BD guarda_de_verdad
+C 0x67C0 a la memoria
+C 0x67C3 y a la cinta, si toca
+L 0x67C9 graba_en_cinta
+C 0x67C9 0 cinta, 0xFF memoria
+C 0x67CD en modo memoria, nada
+C 0x67CE la marca: LR][
+C 0x67D1 cabecera de cinta: cuatro letras de marca y el nivel
+C 0x67D9 nivel
+C 0x67DF el ultimo que cabe
+C 0x67E9 y el numero de nivel
+C 0x67EC cabecera larga
+C 0x67EE cabecera de cinta: cuatro letras de marca y el nivel
+C 0x67F1 cinco bytes
+C 0x67FB el mapa
+C 0x67FE cabecera corta
+C 0x67FF 256 bytes
+L 0x680A error_de_cinta No dice nada: solo vuelve
+L 0x680B editor_cargar L
+C 0x680D de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x6812 que mas tiene que pintar la interrupcion
+C 0x6815 quita el cursor
+C 0x681A lo que hay debajo del cursor
+C 0x681D la columna donde se teclea
+C 0x681F columna del cursor
+C 0x6824 fila del cursor
+C 0x6829 que nivel
+C 0x682F los de fabrica, no
+C 0x6838 nivel
+L 0x6840 carga_de_verdad
+C 0x6843 de la cinta a la memoria
+C 0x6846 y de la memoria al mapa
+L 0x6852 editor_borra C
+L 0x6878 lee_de_cinta
+C 0x6878 0 cinta, 0xFF memoria
+C 0x687C en modo memoria, nada
+C 0x687D cinco ceros
+C 0x6880 cabecera de cinta: cuatro letras de marca y el nivel
+C 0x6888 nivel
+C 0x688E el ultimo que cabe
+L 0x6898 busca_cabecera
+C 0x6898 cinco bytes
+C 0x68A5 cabecera de cinta: cuatro letras de marca y el nivel
+C 0x68A8 tienen que empezar por LR][
+L 0x68AD compara_marca
+C 0x68B6 nivel que dice la cinta
+C 0x68B9 de los de fabrica no se admite
+C 0x68BC ultimo nivel que cabe: 55 u 85
+C 0x68C7 nivel
+C 0x68CA es el que se pidio?
+C 0x68CE al sitio de ese nivel
+C 0x68D1 256 bytes
+L 0x68DC se_salta_uno
+C 0x68DC SKIP: es otro
+C 0x68E3 lo dice en la pantalla
+C 0x68E8 un momento
+L 0x68F1 borra_skip
+C 0x68FC lo lee igualmente
+C 0x6909 y a por el siguiente
+L 0x6911 espera_que_suelten
+L 0x6913 mira_que_suelten
+C 0x6917 alguna apretada
+L 0x6920 lee_una_fila B = numero de fila, C = sus teclas; cada vez, una distinta
+L 0x6922 vuelve_a_la_novena
+C 0x6924 fila del teclado que toca leer
+L 0x6927 fila_siguiente
+C 0x6927 fila del teclado que toca leer
+C 0x692E fila del teclado que toca leer
+L 0x6937 deja_los_mandatos
+C 0x693D avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x6942 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x6945 el marcador, otra vez
+C 0x694B y la interrupcion de jugar
+L 0x6955 interrupcion_mandatos La de los mandatos y el editor
+C 0x6955 tira la vuelta a la BIOS
+C 0x695C los rotulos de abajo
+C 0x695F y el cursor y lo que se edita
+C 0x6962 el parpadeo
+C 0x6965 el sonido
+C 0x696E los registros que apilo la BIOS
+L 0x697E pinta_rotulos Un bit de 0xE8A2 por cada cosa
+C 0x697E que rotulos tiene que pintar la interrupcion
+C 0x6982 los mandatos
+C 0x6986 la pantalla de niveles
+C 0x698A pedir nivel
+C 0x698E el marcador
+C 0x6992 el nivel
+C 0x6996 los hombres
+C 0x699A el signo que parpadea
+C 0x699E y el cursor
+L 0x69A1 fin_rotulos
+L 0x69A2 pinta_editor Un bit de 0xE9F2 por cada cosa
+C 0x69A2 que mas tiene que pintar la interrupcion
+C 0x69A6 los rotulos del editor
+C 0x69AA SAVE LEVEL?
+C 0x69AE LOAD LEVEL?
+C 0x69B2 borrar los rotulos
+C 0x69B6 el cursor
+C 0x69BA borrar la pregunta
+C 0x69BE los sprites
+L 0x69C2 parpadeo
+C 0x69C2 parpadeo del cursor
+C 0x69C6 32 cuadros
+L 0x69CB guarda_parpadeo
+C 0x69CB parpadeo del cursor
+L 0x69CF sonido
+C 0x69CF sin sonido si no es cero
+C 0x69D2 sonido quitado
+C 0x69D5 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x69D8 la envolvente, para todos
+C 0x69DC morir
+C 0x69E0 oro
+C 0x69E4 cavar
+C 0x69E8 nivel hecho
+C 0x69EC caer
+C 0x69F0 guardia atrapado
+L 0x69F3 calla_y_repone
+C 0x69FA sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x69FD fin_sonido
+L 0x69FE repone_tonos Todos los sonidos, a su tono de salida
+C 0x6A00 tono del sonido de cavar
+C 0x6A03 tono del sonido de caer
+C 0x6A08 tono del sonido de nivel hecho
+C 0x6A0B tono del sonido de guardia atrapado
+C 0x6A10 tono del sonido de morir
+C 0x6A15 tono del sonido del oro
+L 0x6A19 cuenta_de_tres
+C 0x6A19 cuenta de tres cuadros del sonido
+L 0x6A23 guarda_cuenta_de_tres
+C 0x6A23 cuenta de tres cuadros del sonido
+L 0x6A63 mandato_abandonar A
+C 0x6A66 como si lo hubieran pillado
+L 0x6A69 mandato_niveles C
+L 0x6A6C mandato_lento L
+C 0x6A6C cuadros por paso: cuanto menos, mas rapido
+C 0x6A70 siete cuadros por paso es lo mas lento
+L 0x6A77 guarda_lento
+C 0x6A77 cuadros por paso: cuanto menos, mas rapido
+C 0x6A7A un pitido
+L 0x6A82 mandato_rapido H
+C 0x6A82 cuadros por paso: cuanto menos, mas rapido
+C 0x6A86 tres, lo mas rapido
+L 0x6A8D guarda_rapido
+C 0x6A8D cuadros por paso: cuanto menos, mas rapido
+C 0x6A90 un pitido
+L 0x6A98 mandato_un_hombre I: un hombre mas, y sin pagar nada
+C 0x6A98 hombres que quedan
+C 0x6A9C hasta 99
+C 0x6AA1 hombres que quedan
+C 0x6AA4 un pitido corto
+L 0x6AAC mandato_nivel_siguiente N: al nivel siguiente
+C 0x6AAE de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x6AB1 nivel
+C 0x6AB4 el ultimo que cabe
+C 0x6AB8 el ultimo que cabe
+L 0x6AC0 pasa_de_nivel
+C 0x6AC1 nivel
+C 0x6AC4 con el sonido de morir
+C 0x6AC6 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6AC9 espera_ese_sonido
+C 0x6AC9 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6ACF cierra, carga y abre
+L 0x6AD8 mandato_seguir ESC
+C 0x6ADD los sonidos que habia
+C 0x6AE0 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6AEC mandato_sonido S
+C 0x6AF1 sin sonido si no es cero
+C 0x6AF4 lo que era, al reves
+C 0x6AF6 sin sonido si no es cero
+L 0x6AF9 suelta_la_s
+L 0x6B05 niveles_jugar P: a jugar en el nivel que se ve
+C 0x6B0F de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x6B1B niveles_elegir R
+L 0x6B1E niveles_siguiente El cursor a la derecha
+C 0x6B20 que mas tiene que pintar la interrupcion
+C 0x6B23 nivel
+C 0x6B26 el ultimo que cabe
+C 0x6B2A el ultimo que cabe
+L 0x6B32 niveles_uno_mas
+C 0x6B33 nivel
+C 0x6B38 de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x6B49 niveles_anterior El cursor a la izquierda
+C 0x6B4B que mas tiene que pintar la interrupcion
+C 0x6B4E nivel
+C 0x6B51 del primero no baja
+L 0x6B58 niveles_uno_menos
+C 0x6B59 nivel
+C 0x6B5E de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x6B6F niveles_editor E
+L 0x6B72 niveles_borrar F: borra el mapa; ningun rotulo lo dice
+L 0x6B7A nishimoto ESC, STOP y RETURN a la vez: escribe NISHIMOTO
+C 0x6B7A el nombre, con una raya a cada lado
+C 0x6B7D once letras
+C 0x6B7F desde la columna 20
+C 0x6B82 columna donde acaba el texto
+C 0x6B85 en la fila de abajo
+L 0x6B8D rotulo_marcador
+L 0x6B93 rotulo_nivel
+C 0x6B94 donde toque escribirlo
+C 0x6B98 fila donde se escribe el nivel
+C 0x6B9C el nivel en letras
+L 0x6BA4 rotulo_hombres
+C 0x6BA5 donde toque escribirlos
+C 0x6BA9 fila donde se escriben los hombres
+C 0x6BAD los hombres en letras
+L 0x6BB5 pinta_puntos
+C 0x6BB5 los puntos en letras: cifras altas
+C 0x6BB8 columna 7, fila 17
+L 0x6BBC pinta_altas
+C 0x6BC4 tres cifras
+C 0x6BC9 salta los huecos que hay entre las dos partes
+L 0x6BCB pinta_bajas
+C 0x6BD3 y cuatro
+L 0x6BD9 pinta_tres
+C 0x6BD9 tres letras
+C 0x6BDC columna donde acaba el texto
+L 0x6BDF pinta_hasta Desde HL hasta la columna de 0xE86E
+C 0x6BE7 columna donde acaba el texto
+L 0x6BEE signo_que_parpadea
+C 0x6BF3 parpadeo del cursor
+C 0x6BF6 medio tiempo si
+C 0x6BFA la interrogacion
+L 0x6C01 signo_apagado
+L 0x6C05 fin_signo
+L 0x6C07 cursor
+C 0x6C08 columna del cursor
+C 0x6C0C fila del cursor
+C 0x6C10 parpadeo del cursor
+C 0x6C13 medio tiempo el cursor
+L 0x6C1F cursor_pieza
+C 0x6C1F y medio, lo que hay debajo
+L 0x6C25 fin_cursor
+L 0x6C27 rotulo_mandatos
+L 0x6C30 rotulo_niveles
+L 0x6C39 rotulo_pedir_nivel
+L 0x6C42 rotulo_editor
+C 0x6C42 0 cinta, 0xFF memoria
+C 0x6C46 cinta o memoria
+L 0x6C4D rotulo_editor_memoria
+L 0x6C50 pinta_rotulo_editor
+C 0x6C53 que mas tiene que pintar la interrupcion
+C 0x6C56 ya esta pintado
+C 0x6C58 que mas tiene que pintar la interrupcion
+L 0x6C5E rotulo_hecho
+C 0x6C5E que rotulos tiene que pintar la interrupcion
+C 0x6C61 ya esta pintado
+C 0x6C63 que rotulos tiene que pintar la interrupcion
+L 0x6C69 tres_filas Tres filas de 32 letras, desde la 16
+L 0x6C6D una_letra_de_rotulo
+C 0x6C75 32 columnas
+C 0x6C7D hasta la fila 18
+L 0x6C83 pon_envolvente
+C 0x6C84 su periodo
+C 0x6C92 y su forma: diente de sierra que se repite
+L 0x6C9B son_morir
+C 0x6C9B a todo volumen
+C 0x6CA2 tono del sonido de morir
+C 0x6CA6 baja de dos en dos
+C 0x6CA8 hasta 100
+C 0x6CAA escribe el tono
+C 0x6CAD tono del sonido de morir
+C 0x6CB3 terminado: se repone
+C 0x6CB5 tono del sonido de morir
+L 0x6CBB son_oro
+C 0x6CBB cuenta de tres cuadros del sonido
+C 0x6CBF uno de cada tres cuadros
+C 0x6CC5 el volumen, con la envolvente
+C 0x6CCC tono del sonido del oro
+C 0x6CD0 de uno en uno
+C 0x6CD2 hasta 46
+C 0x6CD4 escribe el tono
+C 0x6CD7 tono del sonido del oro
+C 0x6CDF tono del sonido del oro
+C 0x6CE2 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6CE5 terminado
+C 0x6CE7 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6CED son_cavar
+C 0x6CED cuenta de tres cuadros del sonido
+C 0x6CF1 uno de cada tres cuadros
+C 0x6CF4 el volumen, con la envolvente
+C 0x6CFE dura mas cuanto mas lento va el juego
+C 0x6D00 cuadros por paso: cuanto menos, mas rapido
+C 0x6D05 cuadros por paso: cuanto menos, mas rapido
+C 0x6D0E sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6D11 bit 7: hay que cortar
+C 0x6D15 tono del sonido de cavar
+C 0x6D19 tono del sonido de cavar
+C 0x6D1C primera parte, un tono fijo
+C 0x6D20 segunda, otro mas grave
+C 0x6D26 tono del sonido de cavar
+L 0x6D2D son_cavar_fin
+C 0x6D2F tono del sonido de cavar
+C 0x6D32 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6D37 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6D3D son_nivel_hecho
+C 0x6D3D cuenta de tres cuadros del sonido
+C 0x6D41 uno de cada tres cuadros
+C 0x6D44 a todo volumen
+C 0x6D4B tono del sonido de nivel hecho
+C 0x6D4F de cinco en cinco
+C 0x6D51 hasta 40
+C 0x6D53 escribe el tono
+C 0x6D56 tono del sonido de nivel hecho
+C 0x6D61 tono del sonido de nivel hecho
+L 0x6D67 son_caer
+C 0x6D67 cuenta de tres cuadros del sonido
+C 0x6D6B uno de cada tres cuadros
+C 0x6D6E el volumen, con la envolvente
+C 0x6D7C en triangulo
+C 0x6D83 tono del sonido de caer
+C 0x6D8C cada vez mas grave
+C 0x6D8E tono del sonido de caer
+C 0x6D91 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6D94 hasta que otro lo calle
+C 0x6D9A tono del sonido de caer
+C 0x6D9D sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6DA2 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6DA8 son_atrapado
+C 0x6DA8 cuenta de tres cuadros del sonido
+C 0x6DAC uno de cada tres cuadros
+C 0x6DB2 el volumen, con la envolvente
+C 0x6DB9 tono del sonido de guardia atrapado
+C 0x6DBD de uno en uno
+C 0x6DBF hasta 253: son dos pasos
+C 0x6DC1 escribe el tono
+C 0x6DC4 tono del sonido de guardia atrapado
+C 0x6DCC tono del sonido de guardia atrapado
+C 0x6DCF sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6DD2 terminado
+C 0x6DD4 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+L 0x6DDA baja_el_tono Escribe el tono de E y le quita L; el acarreo dice si paso de H
+L 0x6DE4 calla
+C 0x6DE5 sonidos: 0 morir, 1 oro, 2 cavar, 3 nivel hecho, 4 caer, 5 guardia atrapado
+C 0x6DE8 volumen a cero
+L 0x6DF0 busca_tecla A entradas de cuatro bytes: teclas, fila y rutina
+C 0x6DF2 esas teclas, y ninguna mas
+C 0x6DF7 en esa fila
+C 0x6E00 a su rutina
+L 0x6E01 tecla_siguiente
+C 0x6E02 lo que queda de esta entrada
+C 0x6E09 ninguna: a donde dijera DE
+L 0x6E0A numero_a_letras HL en DE: signo y cinco cifras
+C 0x6E0C negativo
+C 0x6E0F un hueco en vez del signo
+L 0x6E12 cinco_cifras
+C 0x6E13 decenas de millar
+C 0x6E16 la cuenta
+C 0x6E19 millares
+C 0x6E1C la cuenta
+C 0x6E1F centenas
+C 0x6E22 la cuenta
+C 0x6E25 decenas
+C 0x6E28 la cuenta
+C 0x6E2B y unidades
+L 0x6E30 numero_negativo
+C 0x6E30 el signo menos
+C 0x6E37 y le cambia el signo
+L 0x6E3F una_cifra
+L 0x6E40 resta_y_cuenta
+L 0x6E48 cifra_lista
+C 0x6E48 la ultima sobraba
+L 0x6E4E pitido B veces
+C 0x6E4E a todo volumen
+C 0x6E55 el tono
+C 0x6E5B y la envolvente, que alarga la espera
+L 0x6E61 borra_los_huecos
+C 0x6E61 los huecos abiertos: tiempo, fila y columna, hasta 27
+L 0x6E64 borra_un_hueco
+C 0x6E64 a cero
+C 0x6E67 128 bytes
+L 0x6E6D cambia_de_nivel
+C 0x6E6D se cierra en espiral
+C 0x6E72 de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x6E78 y se abre con el nuevo
+L 0x6E7C pinta_mapa_viejo Version anterior de lo de abajo: nadie la llama
+C 0x6E7C sin interrupciones
+C 0x6E82 sin huecos
+C 0x6E85 el mapa
+C 0x6E8B a la pantalla
+L 0x6E92 carga_y_pinta
+C 0x6E98 sin huecos
+C 0x6E9B el mapa
+C 0x6E9E y a la pantalla
+C 0x6EA1 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+C 0x6EA6 avisos: 0 mover sprites, 1 jugador parpadeando, 2 sin marcador, 7 sin sprites
+L 0x6EAD nivel_sin_acabar Le falta el jugador o los guardias
+C 0x6EAD tira una vuelta de la pila
+C 0x6EAE al nivel 1
+C 0x6EB0 nivel
+C 0x6EB6 el mapa vacio
+C 0x6EB9 esta la pantalla cerrada?
+C 0x6EC2 se abre en espiral
+C 0x6ECF a la pantalla de niveles
+L 0x6ED2 pide_nivel Tres cifras y RETURN
+C 0x6ED5 nivel
+C 0x6ED8 el ultimo que cabe
+C 0x6EDC pasado el ultimo, se queda en el
+C 0x6EE5 nivel
+L 0x6EE8 pide_nivel_pinta
+C 0x6EEB el nivel en letras
+C 0x6EEE lo que hay debajo del cursor
+L 0x6EF1 pide_nivel_tecla
+C 0x6EFB no es una cifra
+C 0x6F01 RETURN
+C 0x6F05 nivel
+C 0x6F08 el cero no vale
+C 0x6F0D el ultimo que cabe
+C 0x6F15 ni pasar del ultimo
+C 0x6F1C deja la ultima cifra pintada
+C 0x6F21 parpadeo del cursor
+L 0x6F25 pide_nivel_otra_vez
+C 0x6F26 nivel
+L 0x6F2C pide_nivel_cifra
+C 0x6F2C de letra a numero
+C 0x6F36 columna del cursor
+C 0x6F39 cual de las tres es
+C 0x6F41 nivel
+C 0x6F44 el ultimo que cabe
+C 0x6F4C ya se pasaba: empieza
+C 0x6F52 nivel
+L 0x6F55 cifra_de_unidades
+C 0x6F55 nivel
+C 0x6F59 nivel
+C 0x6F5F nivel
+C 0x6F62 el ultimo que cabe
+C 0x6F6A se pasa
+L 0x6F6E pide_nivel_se_pasa
+C 0x6F70 columna del cursor
+C 0x6F75 nivel
+L 0x6F7B pide_nivel_vuelve
+C 0x6F7B a la primera cifra
+C 0x6F7D columna del cursor
+C 0x6F83 el nivel en letras
+C 0x6F86 lo que hay debajo del cursor
+C 0x6F89 el nivel en letras
+L 0x6F94 cifra_de_decenas
+C 0x6F9A nivel
+C 0x6F9D diez por cada una
+C 0x6F9F se pasa de 255
+C 0x6FA2 nivel
+L 0x6FA7 decenas_puestas
+C 0x6FA7 nivel
+C 0x6FAA el ultimo que cabe
+C 0x6FB8 columna del cursor
+L 0x6FBE a_las_unidades
+C 0x6FC0 columna del cursor
+C 0x6FC6 el nivel en letras
+C 0x6FC9 lo que hay debajo del cursor
+C 0x6FCC el nivel en letras
+L 0x6FD7 cifra_de_centenas
+C 0x6FD9 mas de dos no puede ser
+C 0x6FDD el nivel en letras
+C 0x6FE2 nivel
+L 0x6FE5 suma_centena
+C 0x6FE5 nivel
+C 0x6FE8 cien por cada una
+C 0x6FEA nivel
+C 0x6FF1 columna del cursor
+C 0x6FF7 el nivel en letras
+C 0x6FFA lo que hay debajo del cursor
+C 0x6FFD el nivel en letras
+L 0x7008 pregunta_guardar
+C 0x7009 columna 12
+C 0x700D once letras
+L 0x7017 pregunta_cargar
+C 0x7018 columna 12
+C 0x701C once letras
+L 0x7026 tres_filas_en_blanco
+C 0x702D la 16
+C 0x7036 la 17
+C 0x7041 y la 18
+L 0x704A borra_pregunta
+C 0x704B desde la columna 13
+C 0x704F once letras
+C 0x7051 nada
+L 0x7058 pinta_b_letras
+C 0x7058 una letra
+C 0x705B a la pantalla
+C 0x7060 la siguiente
+L 0x7065 pinta_b_veces A, B veces
+C 0x7067 a la pantalla
+C 0x706D la columna siguiente
+L 0x7071 lee_editor Espera una tecla de las del editor
+C 0x7074 la tabla de 21
+L 0x70D3 tecla_0
+L 0x70D8 tecla_1
+L 0x70DD tecla_2
+L 0x70E2 tecla_3
+L 0x70E7 tecla_4
+L 0x70EC tecla_5
+L 0x70F1 tecla_6
+L 0x70F6 tecla_7
+L 0x70FB tecla_8
+L 0x7100 tecla_9
+L 0x7105 tecla_cursor_derecha
+L 0x710A tecla_cursor_izquierda
+L 0x710F tecla_cursor_arriba
+L 0x7114 tecla_cursor_abajo
+L 0x7119 tecla_return
+L 0x711E tecla_s
+L 0x7123 tecla_l
+L 0x7128 tecla_r
+L 0x712D tecla_c
+L 0x7132 tecla_m
+L 0x7137 tecla_t
+L 0x713C tecla_leida
+L 0x713D quita_el_cursor
+C 0x713D columna del cursor
+C 0x7141 fila del cursor
+C 0x7145 lo que hay debajo del cursor
+L 0x714C nivel_a_letras
+C 0x714D nivel
+C 0x7150 el nivel en letras
+L 0x7158 repite_la_tecla La primera vez espera un segundo; luego, mas corto
+C 0x7158 para que la tecla no se repita en el acto
+C 0x7160 60 cuadros
+L 0x7162 repite_espera
+C 0x7168 soltada
+L 0x7170 repite_seguido
+C 0x7170 un pitido largo hace de espera
+L 0x7175 repite_mira
+C 0x717E para que la tecla no se repita en el acto
+L 0x7182 repite_cuenta
+C 0x7182 para que la tecla no se repita en el acto
+C 0x7186 para que la tecla no se repita en el acto
+L 0x718A alguna_tecla A = 0xFF si no hay ninguna
+L 0x718C alguna_tecla_fila
+C 0x7192 esta
+L 0x7196 cuenta_piezas E = cuantas hay como D
+C 0x7198 el mapa en juego: 32 por 16 casillas, un byte cada una
+C 0x719B hasta 0xE601: mira dos casillas de mas
+L 0x719E cuenta_una
+L 0x71A4 cuenta_siguiente
+C 0x71A6 ha llegado al final?
+L 0x71AE borra_si_no_vale
+C 0x71AE el mapa en juego: 32 por 16 casillas, un byte cada una
+C 0x71B1 siempre deberia ser cero
+L 0x71B4 borra_mapa
+C 0x71B5 lo que hay debajo del cursor
+C 0x71B8 el mapa en juego: 32 por 16 casillas, un byte cada una
+C 0x71BB el mapa en juego: 32 por 16 casillas, un byte cada una
+C 0x71C3 las 512 casillas
+L 0x71C6 pinta_mapa
+C 0x71C6 16 filas
+L 0x71CA pinta_mapa_fila
+L 0x71CC pinta_mapa_casilla
+C 0x71CC que hay en esa casilla
+C 0x71CF lo que hay en ella
+C 0x71D1 la pinta
+C 0x71D5 la columna siguiente
+C 0x71DC la fila siguiente
+L 0x71E0 trae_nivel
+L 0x71E3 de_fabrica A = 0x42 en los niveles 1 a 50
+C 0x71E3 nivel
+C 0x71E6 el 51
+L 0x71EC si_de_fabrica
+L 0x71EF vuelve_a_jugar
+L 0x71F5 final_viejo Otra manera de acabar la partida: nadie la llama
+C 0x71F5 la pila, otra vez vacia
+C 0x71F8 hombres que quedan
+C 0x7200 sin hombres, a empezar de cero
+C 0x7210 la pantalla estaba cerrada?
+C 0x7222 RESET WRITE PROTECT
+L 0x7231 cinta_no_preparada
+C 0x7231 TAPE NO READY
+C 0x7243 de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x7251 final_viejo_sigue
+L 0x7257 final_viejo_editor
+C 0x7257 de donde se viene: 2 de la cinta, 8 de mirar niveles
+C 0x7261 de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x7267 final_viejo_juego
+C 0x7269 de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x7278 espera_sin_interrupcion
+C 0x7278 quita el gancho mientras tanto
+C 0x7285 y lo repone
+L 0x728C espera_soltar_viejo
+C 0x728C nueve filas
+L 0x728F mira_soltar_viejo
+C 0x7297 ojo: sube la pila un byte de mas en cada vuelta
+L 0x729C nada_3 Anulada: le pusieron un `ret` delante
+L 0x729D lo_que_hacia_nada_3
+C 0x729D no venia de ningun sitio
+C 0x729F de donde se viene: 2 de la cinta, 8 de mirar niveles
+L 0x72A3 aviso_de_fabrica THIS IS MASTER LEVEL
+C 0x72A6 tres filas en blanco
+C 0x72A9 el aviso, 22 letras
+C 0x72B5 un rato
+L 0x72B7 aviso_espera
+C 0x72B7 un pitido hace de pausa
+C 0x72BE sin sprites
+C 0x72C1 y al editor
+L 0x72C4 desempaqueta Dos casillas por byte: la mitad baja, primero
+C 0x72C4 donde esta el nivel
+C 0x72C7 el mapa en juego: 32 por 16 casillas, un byte cada una
+C 0x72CA 256 bytes
+L 0x72CC desempaqueta_byte
+C 0x72CE la baja
+C 0x72D3 y la alta
+L 0x72DF empaqueta
+C 0x72DF donde va
+C 0x72E3 el mapa en juego: 32 por 16 casillas, un byte cada una
+L 0x72E8 empaqueta_byte
+C 0x72EA la baja
+C 0x72EE la alta, a su sitio
+L 0x72F9 donde_esta_el_nivel HL = sus 256 bytes
+C 0x72F9 nivel
+C 0x72FC los 50 de fabrica
+C 0x7300 el ultimo que cabe
+C 0x7307 pasado el ultimo no hay nada
+C 0x730A del 51 al 55
+C 0x730E del 56 en adelante, en la memoria ampliada
+L 0x7315 nivel_de_fabrica
+L 0x731A nivel_en_ram
+C 0x731A niveles 51 a 55, en RAM
+L 0x731F cuenta_niveles
+C 0x731F 256 bytes cada uno
+L 0x7323 lee_cinta BC bytes a HL; A = 0 si algo falla
+C 0x7326 espera la cabecera
+C 0x732A ha fallado
+L 0x732C lee_byte_de_cinta
+C 0x732E un byte
+C 0x733B para el motor
+L 0x7342 falla_al_leer
+L 0x7348 graba_cinta BC bytes de HL; A dice si la cabecera es larga
+C 0x734B la cabecera
+C 0x734F ha fallado
+L 0x7351 graba_byte
+C 0x7354 un byte
+C 0x7360 para el motor
+L 0x7367 falla_al_grabar
+L 0x736D mira_la_memoria Con RAM tambien en 0xC000 caben 30 niveles propios mas
+C 0x7370 prueba 16 bytes
+L 0x7372 prueba_un_byte
+C 0x7373 todo unos
+C 0x7377 sale lo mismo que entro?
+C 0x737C 01010101
+C 0x7380 sale lo mismo que entro?
+C 0x7385 10101010
+C 0x7389 sale lo mismo que entro?
+C 0x7390 hay: ocho kilobytes a cero
+C 0x739D 85 niveles
+C 0x739F ultimo nivel que cabe: 55 u 85
+L 0x73A3 sin_memoria
+C 0x73A3 55 niveles
+C 0x73A5 ultimo nivel que cabe: 55 u 85
+L 0x73A9 pausa_larga E veces 2000 vueltas
+L 0x73AD pausa_larga_vuelta
+C 0x73AD 2000 vueltas...
+C 0x73B2 ...E veces
